@@ -14,6 +14,7 @@ export const buttons = Object.freeze({
   "21": { inscription: "Compteur de vitesse", label: "VIT" },
   "24": { inscription: "Clic du joystick", label: "CLIC" },
   "26": { inscription: "Reset", label: "RAZ" },
+  "27": { inscription: "Clé plate (réglages Fanatec)", label: "CLÉ" },
   rpov: { inscription: "Joystick droit", label: "J→" },
   lpov: { inscription: "Joystick gauche", label: "J←" },
   dpov: { inscription: "Joystick bas", label: "J↓" },

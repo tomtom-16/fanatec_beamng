@@ -20,11 +20,11 @@ const target = (control, other = {}) => Object.freeze({
 
 const expected = {
   0: "−", 1: "VUE", 2: "!", 3: "+", 4: "PAL+", 5: "PAL−", 6: "↓",
-  7: "1", 8: "4", 9: "3", 10: "↑", 11: "2", 21: "VIT", 24: "CLIC", 26: "RAZ",
+  7: "1", 8: "4", 9: "3", 10: "↑", 11: "2", 21: "VIT", 24: "CLIC", 26: "RAZ", 27: "CLÉ",
   rpov: "J→", lpov: "J←", dpov: "J↓", upov: "J↑",
 }
 
-test("les 19 inscriptions correspondent aux identifiants numériques, préfixés et POV", () => {
+test("les 20 inscriptions correspondent aux identifiants numériques, préfixés et POV", () => {
   assert.deepEqual(Object.fromEntries(Object.entries(buttons).map(([id, row]) => [id, row.label])), expected)
   for (const [id, label] of Object.entries(expected)) {
     const controls = /^\d+$/.test(id) ? [id, Number(id), `button${id}`, `BUTTON${id}`] : [id, id.toUpperCase()]

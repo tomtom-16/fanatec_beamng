@@ -18,7 +18,7 @@ function Assert-Throws([scriptblock] $Operation, [string] $Message) {
 Assert-ModArchive $releaseArchive
 $zip = [IO.Compression.ZipFile]::OpenRead($releaseArchive)
 try {
-    Assert-Condition ($zip.Entries.Count -eq 25) 'Le ZIP doit contenir les six modules et les 19 SVG.'
+    Assert-Condition ($zip.Entries.Count -eq 26) 'Le ZIP doit contenir les six modules et les 20 SVG.'
     foreach ($entry in $zip.Entries) {
         $name = $entry.FullName.Substring($entryRoot.Length + 1)
         $source = Join-Path $projectRoot "src/$name"
@@ -37,7 +37,7 @@ try {
 } finally {
     $zip.Dispose()
 }
-Write-Output 'OK — structure du ZIP, six modules et 19 SVG valides.'
+Write-Output 'OK — structure du ZIP, six modules et 20 SVG valides.'
 
 Assert-BeamNGClosed
 $fixtureName = "fanatec-p1-v2-test-$([guid]::NewGuid())"

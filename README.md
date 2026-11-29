@@ -1,6 +1,6 @@
 # Fanatec P1 V2 ImagePack pour BeamNG.drive
 
-La version 0.2.1 affiche 19 pictogrammes SVG dans les indications de commande qui utilisent le composant Vue `BngBinding`. Elle cible le périphérique `00200EB7` lorsque le profil utilise `fanatec_generic` ou `fanatec_p1_v2`. Les pictogrammes et les libellés suivent les boutons physiques, quelle que soit l’action associée.
+Le mod affiche 20 pictogrammes SVG dans les indications de commande qui utilisent le composant Vue `BngBinding`. Il cible le périphérique `00200EB7` lorsque le profil utilise `fanatec_generic` ou `fanatec_p1_v2`. Les pictogrammes et les libellés suivent les boutons physiques, quelle que soit l’action associée.
 
 Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de la 0.2.1 et de ses 19 SVG depuis le ZIP utilisateur. La présentation agrandie a été validée en jeu par l’utilisateur.
 
