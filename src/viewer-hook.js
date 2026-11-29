@@ -4,7 +4,7 @@ import { customize } from "./customize.js"
 const hookOwner = Symbol.for("fanatec-p1-v2-imagepack.makeViewerObj")
 const prefix = "[Fanatec P1 V2 FR]"
 
-export function attachViewerHook(store, diagnostics = config.diagnostics) {
+export function attachViewerHook(store, { diagnostics = config.diagnostics, createPictograms } = {}) {
   const original = store?.makeViewerObj
   if (typeof original !== "function") {
     console.warn(`${prefix} Service makeViewerObj indisponible.`)
@@ -12,6 +12,7 @@ export function attachViewerHook(store, diagnostics = config.diagnostics) {
   }
   if (store[hookOwner]) return
 
+  const pictograms = createPictograms?.()
   let active = true
   const displayed = new Set()
   const onLabel = diagnostics ? (device, id, label) => {
@@ -23,17 +24,18 @@ export function attachViewerHook(store, diagnostics = config.diagnostics) {
 
   function patched(...args) {
     const viewer = original.apply(this, args)
-    return active ? customize(viewer, store.controllers, onLabel) : viewer
+    return active ? customize(viewer, store.controllers, onLabel, pictograms?.classFor) : viewer
   }
   store.makeViewerObj = patched
   store[hookOwner] = patched
-  if (diagnostics) console.info(`${prefix} Pack texte actif.`)
+  if (diagnostics) console.info(`${prefix} Pack actif (${pictograms ? "pictogrammes" : "texte"}).`)
 
   return function detach() {
     if (!active) return
     active = false
     if (store.makeViewerObj === patched) store.makeViewerObj = original
     if (store[hookOwner] === patched) delete store[hookOwner]
-    if (diagnostics) console.info(`${prefix} Pack texte désactivé.`)
+    pictograms?.dispose()
+    if (diagnostics) console.info(`${prefix} Pack désactivé.`)
   }
 }

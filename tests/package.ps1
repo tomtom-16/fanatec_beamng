@@ -18,8 +18,9 @@ function Assert-Throws([scriptblock] $Operation, [string] $Message) {
 Assert-ModArchive $releaseArchive
 $zip = [IO.Compression.ZipFile]::OpenRead($releaseArchive)
 try {
+    Assert-Condition ($zip.Entries.Count -eq 25) 'Le ZIP doit contenir les six modules et les 19 SVG.'
     foreach ($entry in $zip.Entries) {
-        $name = Split-Path -Leaf $entry.FullName
+        $name = $entry.FullName.Substring($entryRoot.Length + 1)
         $source = Join-Path $projectRoot "src/$name"
         $stream = $entry.Open()
         try {
@@ -27,11 +28,16 @@ try {
         } finally {
             $stream.Dispose()
         }
+        if ($name.EndsWith('.svg')) {
+            [xml] $svg = Get-Content -Raw -LiteralPath $source
+            $root = $svg.DocumentElement
+            Assert-Condition ($root.LocalName -ceq 'svg' -and $root.NamespaceURI -ceq 'http://www.w3.org/2000/svg' -and $root.GetAttribute('viewBox') -ceq '0 0 24 24') "SVG invalide : $name"
+        }
     }
 } finally {
     $zip.Dispose()
 }
-Write-Output 'OK — structure du ZIP et contenu des cinq modules.'
+Write-Output 'OK — structure du ZIP, six modules et 19 SVG valides.'
 
 Assert-BeamNGClosed
 $fixtureName = "fanatec-p1-v2-test-$([guid]::NewGuid())"

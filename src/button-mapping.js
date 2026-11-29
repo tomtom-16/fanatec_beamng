@@ -19,3 +19,7 @@ export const buttons = Object.freeze({
   dpov: { inscription: "Joystick bas", label: "J↓" },
   upov: { inscription: "Joystick haut", label: "J↑" },
 })
+
+export function buttonFileStem(id) {
+  return /^\d+$/.test(id) ? `button${id}` : id
+}

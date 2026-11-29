@@ -20,6 +20,8 @@
     td:nth-child(n+3), th:nth-child(n+3) { text-align: center; }
     .light { background: #fff; color: #20242b; }
     .dark { background: #242932; color: #f8fafc; border-color: #4b5361; }
+    td img { display: inline-block; vertical-align: middle; }
+    .dark img { filter: invert(1); }
     kbd { display: inline-block; min-width: 2.65rem; padding: .12rem .35rem; border: 1px solid currentColor; border-radius: .3rem; font: 650 .875rem/1.2 system-ui, sans-serif; white-space: nowrap; }
     td:nth-child(3) kbd { border-color: transparent; }
     @media (max-width: 40rem) { main { margin: 1.75rem auto; } th, td { padding-inline: .55rem; } }
@@ -28,32 +30,32 @@
 <body>
   <main>
     <h1>Fanatec P1 V2</h1>
-    <p id="mode">Aperçu des libellés de la version 0.1. Les pictogrammes SVG sont prévus pour la 0.2.</p>
+    <p id="mode">Pictogrammes SVG de la version 0.2 et libellés de secours.</p>
     <div class="scroll" role="region" aria-label="Correspondance des boutons" tabindex="0">
       <table aria-describedby="mode">
         <thead>
           <tr><th scope="col">Identifiant BeamNG</th><th scope="col">Inscription physique</th><th scope="col">Libellé</th><th scope="col">Fond clair</th><th scope="col">Fond sombre</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row"><code>button0</code></th><td>Moins</td><td><kbd>−</kbd></td><td class="light"><kbd>−</kbd></td><td class="dark"><kbd>−</kbd></td></tr>
-          <tr><th scope="row"><code>button1</code></th><td>Œil</td><td><kbd>VUE</kbd></td><td class="light"><kbd>VUE</kbd></td><td class="dark"><kbd>VUE</kbd></td></tr>
-          <tr><th scope="row"><code>button2</code></th><td>Point d’exclamation</td><td><kbd>!</kbd></td><td class="light"><kbd>!</kbd></td><td class="dark"><kbd>!</kbd></td></tr>
-          <tr><th scope="row"><code>button3</code></th><td>Plus</td><td><kbd>+</kbd></td><td class="light"><kbd>+</kbd></td><td class="dark"><kbd>+</kbd></td></tr>
-          <tr><th scope="row"><code>button4</code></th><td>Palette droite</td><td><kbd>PAL+</kbd></td><td class="light"><kbd>PAL+</kbd></td><td class="dark"><kbd>PAL+</kbd></td></tr>
-          <tr><th scope="row"><code>button5</code></th><td>Palette gauche</td><td><kbd>PAL−</kbd></td><td class="light"><kbd>PAL−</kbd></td><td class="dark"><kbd>PAL−</kbd></td></tr>
-          <tr><th scope="row"><code>button6</code></th><td>Flèche bas</td><td><kbd>↓</kbd></td><td class="light"><kbd>↓</kbd></td><td class="dark"><kbd>↓</kbd></td></tr>
-          <tr><th scope="row"><code>button7</code></th><td>Bouton 1</td><td><kbd>1</kbd></td><td class="light"><kbd>1</kbd></td><td class="dark"><kbd>1</kbd></td></tr>
-          <tr><th scope="row"><code>button8</code></th><td>Bouton 4</td><td><kbd>4</kbd></td><td class="light"><kbd>4</kbd></td><td class="dark"><kbd>4</kbd></td></tr>
-          <tr><th scope="row"><code>button9</code></th><td>Bouton 3</td><td><kbd>3</kbd></td><td class="light"><kbd>3</kbd></td><td class="dark"><kbd>3</kbd></td></tr>
-          <tr><th scope="row"><code>button10</code></th><td>Flèche haut</td><td><kbd>↑</kbd></td><td class="light"><kbd>↑</kbd></td><td class="dark"><kbd>↑</kbd></td></tr>
-          <tr><th scope="row"><code>button11</code></th><td>Bouton 2</td><td><kbd>2</kbd></td><td class="light"><kbd>2</kbd></td><td class="dark"><kbd>2</kbd></td></tr>
-          <tr><th scope="row"><code>button21</code></th><td>Compteur de vitesse</td><td><kbd>VIT</kbd></td><td class="light"><kbd>VIT</kbd></td><td class="dark"><kbd>VIT</kbd></td></tr>
-          <tr><th scope="row"><code>button24</code></th><td>Clic du joystick</td><td><kbd>CLIC</kbd></td><td class="light"><kbd>CLIC</kbd></td><td class="dark"><kbd>CLIC</kbd></td></tr>
-          <tr><th scope="row"><code>button26</code></th><td>Reset</td><td><kbd>RAZ</kbd></td><td class="light"><kbd>RAZ</kbd></td><td class="dark"><kbd>RAZ</kbd></td></tr>
-          <tr><th scope="row"><code>rpov</code></th><td>Joystick droit</td><td><kbd>J→</kbd></td><td class="light"><kbd>J→</kbd></td><td class="dark"><kbd>J→</kbd></td></tr>
-          <tr><th scope="row"><code>lpov</code></th><td>Joystick gauche</td><td><kbd>J←</kbd></td><td class="light"><kbd>J←</kbd></td><td class="dark"><kbd>J←</kbd></td></tr>
-          <tr><th scope="row"><code>dpov</code></th><td>Joystick bas</td><td><kbd>J↓</kbd></td><td class="light"><kbd>J↓</kbd></td><td class="dark"><kbd>J↓</kbd></td></tr>
-          <tr><th scope="row"><code>upov</code></th><td>Joystick haut</td><td><kbd>J↑</kbd></td><td class="light"><kbd>J↑</kbd></td><td class="dark"><kbd>J↑</kbd></td></tr>
+          <tr><th scope="row"><code>button0</code></th><td>Moins</td><td><kbd>−</kbd></td><td class="light"><img src="../src/icons/button0.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button0.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button1</code></th><td>Œil</td><td><kbd>VUE</kbd></td><td class="light"><img src="../src/icons/button1.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button1.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button2</code></th><td>Point d’exclamation</td><td><kbd>!</kbd></td><td class="light"><img src="../src/icons/button2.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button2.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button3</code></th><td>Plus</td><td><kbd>+</kbd></td><td class="light"><img src="../src/icons/button3.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button3.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button4</code></th><td>Palette droite</td><td><kbd>PAL+</kbd></td><td class="light"><img src="../src/icons/button4.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button4.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button5</code></th><td>Palette gauche</td><td><kbd>PAL−</kbd></td><td class="light"><img src="../src/icons/button5.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button5.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button6</code></th><td>Flèche bas</td><td><kbd>↓</kbd></td><td class="light"><img src="../src/icons/button6.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button6.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button7</code></th><td>Bouton 1</td><td><kbd>1</kbd></td><td class="light"><img src="../src/icons/button7.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button7.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button8</code></th><td>Bouton 4</td><td><kbd>4</kbd></td><td class="light"><img src="../src/icons/button8.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button8.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button9</code></th><td>Bouton 3</td><td><kbd>3</kbd></td><td class="light"><img src="../src/icons/button9.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button9.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button10</code></th><td>Flèche haut</td><td><kbd>↑</kbd></td><td class="light"><img src="../src/icons/button10.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button10.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button11</code></th><td>Bouton 2</td><td><kbd>2</kbd></td><td class="light"><img src="../src/icons/button11.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button11.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button21</code></th><td>Compteur de vitesse</td><td><kbd>VIT</kbd></td><td class="light"><img src="../src/icons/button21.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button21.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button24</code></th><td>Clic du joystick</td><td><kbd>CLIC</kbd></td><td class="light"><img src="../src/icons/button24.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button24.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>button26</code></th><td>Reset</td><td><kbd>RAZ</kbd></td><td class="light"><img src="../src/icons/button26.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/button26.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>rpov</code></th><td>Joystick droit</td><td><kbd>J→</kbd></td><td class="light"><img src="../src/icons/rpov.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/rpov.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>lpov</code></th><td>Joystick gauche</td><td><kbd>J←</kbd></td><td class="light"><img src="../src/icons/lpov.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/lpov.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>dpov</code></th><td>Joystick bas</td><td><kbd>J↓</kbd></td><td class="light"><img src="../src/icons/dpov.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/dpov.svg" alt="" width="24" height="24"></td></tr>
+          <tr><th scope="row"><code>upov</code></th><td>Joystick haut</td><td><kbd>J↑</kbd></td><td class="light"><img src="../src/icons/upov.svg" alt="" width="24" height="24"></td><td class="dark"><img src="../src/icons/upov.svg" alt="" width="24" height="24"></td></tr>
         </tbody>
       </table>
     </div>

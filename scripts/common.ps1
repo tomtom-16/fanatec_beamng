@@ -4,7 +4,11 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 $modName = 'fanatec_p1_v2_imagepack'
 $version = (Get-Content -Raw -LiteralPath (Join-Path $projectRoot 'package.json') | ConvertFrom-Json).version
 $releaseArchive = Join-Path $projectRoot "dist/$modName-$version.zip"
-$modFiles = @('index.js', 'config.js', 'button-mapping.js', 'customize.js', 'viewer-hook.js')
+$textModFiles = @('index.js', 'config.js', 'button-mapping.js', 'customize.js', 'viewer-hook.js')
+$modFiles = $textModFiles + 'pictograms.js' + @(
+    Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src/icons') -Filter '*.svg' -File |
+        Sort-Object Name | ForEach-Object { "icons/$($_.Name)" }
+)
 $entryRoot = "ui/ui-vue/mods/$modName"
 
 function Get-BeamNGContext([string] $UserPath, [string] $GamePath) {
@@ -69,9 +73,10 @@ function Assert-ModArchive([string] $Archive) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($path)
     try {
-        $expected = $modFiles | ForEach-Object { "$entryRoot/$_" }
         $actual = @($zip.Entries | ForEach-Object { $_.FullName })
-        if ($actual.Count -ne $modFiles.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
+        $files = if ($actual.Count -eq $textModFiles.Count) { $textModFiles } else { $modFiles }
+        $expected = $files | ForEach-Object { "$entryRoot/$_" }
+        if ($actual.Count -ne $files.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
             throw "Structure du ZIP inattendue : $path"
         }
     } finally {

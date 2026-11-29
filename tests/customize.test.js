@@ -93,3 +93,21 @@ test("les variantes et combinaisons conservent les branches intactes et les vale
 test("les valeurs absentes et primitives sont transmises", () => {
   for (const value of [null, undefined, true, "", 42]) assert.equal(customize(value, controllers), value)
 })
+
+test("un SVG prêt s’affiche seul et un SVG manquant garde le rendu texte", () => {
+  const eye = target("button1", { labelIcon: "steeringWheelCommon" })
+  const paddle = target("button4", { labelIcon: "steeringWheelCommon" })
+  const joystick = target("rpov")
+  const classFor = id => id === "4" ? undefined : `fanatec-p1-v2-pictogram fanatec-p1-v2-pictogram-${id}`
+  const result = customize({ multiControls: [eye, paddle, joystick] }, controllers, undefined, classFor)
+  assert.deepEqual(result.multiControls[0].controlSegments, [{ value: "VUE", class: classFor("1") }])
+  assert.equal(result.multiControls[0].labelIcon, undefined)
+  assert.equal(result.multiControls[0].ownLabel, "VUE")
+  assert.equal(result.multiControls[1].ownLabel, "PAL+")
+  assert.equal(result.multiControls[1].labelIcon, paddle.labelIcon)
+  assert.equal(result.multiControls[1].controlSegments, undefined)
+  assert.deepEqual(result.multiControls[2].controlSegments, [{ value: "J→", class: classFor("rpov") }])
+  assert.equal(result.multiControls[2].labelIcon, undefined)
+  assert.equal(eye.labelIcon, "steeringWheelCommon")
+  assert.equal(eye.controlSegments, undefined)
+})

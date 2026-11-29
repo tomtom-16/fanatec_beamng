@@ -1,8 +1,8 @@
 # Fanatec P1 V2 ImagePack pour BeamNG.drive
 
-La version 0.1.0 affiche les inscriptions du volant Fanatec CSL Steering Wheel P1 V2 dans les indications de commande qui utilisent le composant Vue `BngBinding`. Elle cible le périphérique `00200EB7` lorsque le profil utilise `fanatec_generic` ou `fanatec_p1_v2`. Les libellés suivent les boutons physiques, quelle que soit l’action associée.
+La version 0.2.1 affiche 19 pictogrammes SVG dans les indications de commande qui utilisent le composant Vue `BngBinding`. Elle cible le périphérique `00200EB7` lorsque le profil utilise `fanatec_generic` ou `fanatec_p1_v2`. Les pictogrammes et les libellés suivent les boutons physiques, quelle que soit l’action associée.
 
-Les sources de BeamNG.drive Steam `0.40.6.0.312033` ont été examinées. Le prototype texte a été testé en jeu par l’auteur. La nouvelle version et son chargement depuis le dossier utilisateur restent à vérifier dans BeamNG.
+Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de la 0.2.1 et de ses 19 SVG depuis le ZIP utilisateur. La présentation agrandie a été validée en jeu par l’utilisateur.
 
 - [Aperçu HTML hors ligne](preview/index.html)
 - [Installation, vérification en jeu et retour arrière](docs/installation.md)
@@ -23,4 +23,4 @@ npm run preview
 ./scripts/diagnose.ps1
 ```
 
-Le build produit `dist/fanatec_p1_v2_imagepack-0.1.0.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur.
+Le build produit `dist/fanatec_p1_v2_imagepack-0.2.1.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur.

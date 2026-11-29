@@ -1,20 +1,22 @@
-# Installer et retirer la version 0.1
+# Installer et retirer le mod
 
-La méthode proposée utilise un ZIP à la racine du dossier utilisateur `mods`. La prise en charge de ce format est documentée par BeamNG. Le chargement du point d’entrée Vue de ce ZIP reste à vérifier sur la version installée. [Installation manuelle des mods BeamNG](https://documentation.beamng.com/tutorials/mods/installing-mods/)
+La méthode utilise un ZIP à la racine du dossier utilisateur `mods`. Sur BeamNG `0.40.6.0.312033`, le journal confirme le chargement du point d’entrée Vue et des 19 SVG de la 0.2.1 depuis ce dossier. [Installation manuelle des mods BeamNG](https://documentation.beamng.com/tutorials/mods/installing-mods/)
 
 ## Préparer l’essai
 
 1. Vérifier le dossier utilisateur et le pack avec `./scripts/diagnose.ps1`. La cible utilise `fanatec_generic` ou `fanatec_p1_v2`. Le profil actuel est déjà compatible. Pour un profil d’origine qui utilise `ps_wheel_fanatec`, l’activation via un pack compatible reste un changement de configuration à traiter séparément après sauvegarde et accord.
 2. Fermer BeamNG. Si le prototype `fanatec_test` est présent, déplacer son `index.js` hors de `ui/ui-vue/mods` après accord de l’utilisateur et vérification de la sauvegarde locale. Les deux versions interceptent la même méthode et risquent de remapper deux fois les libellés numériques. Le script détecte le prototype installé dans Steam.
-3. Construire le ZIP avec `./scripts/build.ps1`. Pour un build de validation, activer `diagnostics` dans `src/config.js` avant de construire.
+3. Construire le ZIP avec `./scripts/build.ps1`. Pour un build de validation, activer `diagnostics` dans `src/config.js` avant de construire. Pour commencer avec l’œil seul, régler aussi `pictogramButtons: ["1"]`.
 4. Examiner la destination avec `./scripts/install.ps1 -WhatIf`, puis exécuter `./scripts/install.ps1` une fois le déploiement autorisé. La pose manuelle équivalente consiste à copier le ZIP sans l’extraire dans `<dossier utilisateur>/mods/fanatec_p1_v2_imagepack.zip`.
+
+Pour passer de la 0.1 à la 0.2, désinstaller d’abord la 0.1 avec le ZIP qui a servi à sa pose. Pour la version locale de diagnostic, utiliser `./scripts/uninstall.ps1 -Archive ./dist/fanatec_p1_v2_imagepack-0.1.0-diagnostic.zip`. Le script conserve cette archive hors de `mods`.
 
 Les scripts lisent `installPath` et `userFolder` dans l’INI du lanceur et utilisent le dossier `current` par défaut. Passer `-UserPath` pour une session lancée avec un chemin différent, et `-GamePath` pour désigner explicitement l’installation à protéger. Aucun droit administrateur n’est requis pour le ZIP utilisateur. L’installation refuse de remplacer un fichier différent à la destination. [Détection du dossier utilisateur et de la version](https://documentation.beamng.com/support/version/)
 
 ## Vérifier dans BeamNG
 
-1. Lancer le jeu avec les mods activés et vérifier la présence du ZIP dans le gestionnaire. Avec les diagnostics activés, chercher `[Fanatec P1 V2 FR] Pack texte actif.` dans la console Vue ou le journal de la session.
-2. Contrôler les libellés `VUE`, `PAL+`, `PAL−`, `J→` et un bouton à libellé numérique dans les écrans de commandes concernés et dans une indication en jeu. Vérifier aussi une combinaison, un bouton non répertorié, un axe, et une indication clavier ou manette.
+1. Lancer le jeu avec les mods activés et vérifier la présence du ZIP dans le gestionnaire. Avec les diagnostics activés sur la 0.2, chercher `[Fanatec P1 V2 FR] Pack actif (pictogrammes).` et `[Fanatec P1 V2 FR] SVG prêt (button1.svg).` dans la console système ou dans `beamng.log`. Avec le mode texte, l’activation indique `Pack actif (texte).`.
+2. Dans **Options → Contrôles → Associations**, chercher **Caméra suivante** et contrôler le pictogramme de l’œil. Le mode texte doit afficher `VUE`. Vérifier des indications en jeu, une combinaison, un bouton non répertorié, un axe, et une indication clavier ou manette.
 3. Décharger le mod via le panneau de débogage Vue ou désactiver le ZIP et redémarrer. Vérifier que l’affichage redevient générique. Si le point d’entrée ne se charge pas, recueillir le journal et le statut du mod avant d’envisager une autre méthode.
 
 ## Revenir à l’état précédent

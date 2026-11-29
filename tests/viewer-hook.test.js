@@ -31,6 +31,9 @@ test("le point d’entrée charge une seule fois, décharge et recharge", async 
       if (specifier === "@/services/controls") {
         return nextResolve(`data:text/javascript,export default globalThis[Symbol.for("test.fanatec.controls")]`, context)
       }
+      if (specifier === "vue") {
+        return nextResolve("data:text/javascript,export const shallowReactive = value => value", context)
+      }
       return nextResolve(specifier, context)
     },
   })
@@ -82,4 +85,25 @@ test("le filtrage relit les périphériques après chaque mise à jour du store"
   store.controllers = controllers
   assert.equal(read(store).control, "1")
   detach()
+})
+
+test("le cycle du hook crée et retire le rendu des pictogrammes exactement une fois", () => {
+  const store = makeStore()
+  let mounted = 0
+  let disposed = 0
+  const options = {
+    createPictograms() {
+      mounted++
+      return { classFor: () => "icon", dispose: () => disposed++ }
+    },
+  }
+
+  const detach = attachViewerHook(store, options)
+  assert.equal(attachViewerHook(store, options), undefined)
+  assert.deepEqual(read(store).controlSegments, [{ value: "1", class: "icon" }])
+  detach()
+  detach()
+  assert.equal(mounted, 1)
+  assert.equal(disposed, 1)
+  assert.equal(read(store), store.viewer)
 })

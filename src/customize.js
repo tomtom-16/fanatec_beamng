@@ -6,7 +6,7 @@ function buttonId(control) {
   return String(control).toLowerCase().replace(/^button(?=\d+$)/, "")
 }
 
-export function customize(viewer, controllers, onLabel) {
+export function customize(viewer, controllers, onLabel, pictogramClass) {
   if (!viewer || typeof viewer !== "object") return viewer
 
   let result = viewer
@@ -22,13 +22,18 @@ export function customize(viewer, controllers, onLabel) {
     const { label } = buttons[id]
     result = { ...viewer, control: label, ownLabel: label }
     delete result.controlSegments
+    const iconClass = pictogramClass?.(id)
+    if (iconClass) {
+      delete result.labelIcon
+      result.controlSegments = [{ value: label, class: iconClass }]
+    }
     onLabel?.(viewer.devName, id, label)
   }
 
   for (const key of ["variants", "multiControls"]) {
     const children = viewer[key]
     if (!Array.isArray(children)) continue
-    const updated = children.map(child => customize(child, controllers, onLabel))
+    const updated = children.map(child => customize(child, controllers, onLabel, pictogramClass))
     if (updated.some((child, index) => child !== children[index])) {
       if (result === viewer) result = { ...viewer }
       result[key] = updated
