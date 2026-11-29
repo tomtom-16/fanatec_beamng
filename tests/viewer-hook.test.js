@@ -1,0 +1,85 @@
+import assert from "node:assert/strict"
+import { registerHooks } from "node:module"
+import { test } from "node:test"
+import { attachViewerHook } from "../src/viewer-hook.js"
+
+function makeStore() {
+  const viewer = Object.freeze({ control: "7", devName: "wheel9", imagePack: "fanatec_generic" })
+  return {
+    viewer,
+    controllers: { wheel9: { vidpid: "00200EB7" } },
+    makeViewerObj(options, extra) {
+      assert.equal(this.viewer, viewer)
+      assert.deepEqual(options, { action: "horn" })
+      assert.equal(extra, "extra")
+      return this.viewer
+    },
+  }
+}
+
+function read(store) {
+  return store.makeViewerObj({ action: "horn" }, "extra")
+}
+
+test("le point d’entrée charge une seule fois, décharge et recharge", async () => {
+  const key = Symbol.for("test.fanatec.controls")
+  const store = makeStore()
+  const original = store.makeViewerObj
+  globalThis[key] = () => store
+  const resolver = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (specifier === "@/services/controls") {
+        return nextResolve(`data:text/javascript,export default globalThis[Symbol.for("test.fanatec.controls")]`, context)
+      }
+      return nextResolve(specifier, context)
+    },
+  })
+  try {
+    const { onLoad, onUnload } = await import("../src/index.js")
+    onLoad()
+    const patched = store.makeViewerObj
+    onLoad()
+    assert.equal(store.makeViewerObj, patched)
+    assert.equal(read(store).control, "1")
+    onUnload()
+    onUnload()
+    assert.equal(store.makeViewerObj, original)
+    assert.equal(read(store), store.viewer)
+    onLoad()
+    assert.equal(read(store).control, "1")
+    onUnload()
+    assert.equal(store.makeViewerObj, original)
+  } finally {
+    resolver.deregister()
+    delete globalThis[key]
+  }
+})
+
+test("la chaîne d’interceptions préserve une fonction tierce installée ensuite", () => {
+  const store = makeStore()
+  const detach = attachViewerHook(store)
+  const patched = store.makeViewerObj
+  assert.equal(attachViewerHook(store), undefined)
+  const external = function (...args) {
+    return patched.apply(this, args)
+  }
+  store.makeViewerObj = external
+  assert.equal(attachViewerHook(store), undefined)
+  assert.equal(read(store).control, "1")
+  detach()
+  assert.equal(store.makeViewerObj, external)
+  assert.equal(read(store), store.viewer)
+  attachViewerHook(store)()
+  assert.equal(store.makeViewerObj, external)
+})
+
+test("le filtrage relit les périphériques après chaque mise à jour du store", () => {
+  const store = makeStore()
+  const controllers = store.controllers
+  store.controllers = {}
+  const detach = attachViewerHook(store)
+  assert.equal(read(store), store.viewer)
+  store.controllers = controllers
+  assert.equal(read(store).control, "1")
+  detach()
+})
