@@ -1,8 +1,10 @@
-import { buttonFileStem, buttons } from "./button-mapping.js"
+import { buttonFileStem, buttons, iconCatalog } from "./button-mapping.js"
 import { config } from "./config.js"
 
 const assetRoot = "/ui/ui-vue/mods/fanatec_p1_v2_imagepack/icons"
 const classPrefix = "fanatec-p1-v2-pictogram"
+
+export const pictogramUrl = icon => `${assetRoot}/${icon}.svg`
 
 function iconRules(id, imageUrl) {
   const selector = `.binding-container kbd > .${classPrefix}.${classPrefix}-${id}`
@@ -44,10 +46,12 @@ export function mountPictograms(ready, options = config) {
   }
 
   const controller = new AbortController()
-  async function prepare(id) {
-    const filename = `${buttonFileStem(id)}.svg`
+  const pending = new Set()
+  async function prepare(icon) {
+    pending.add(icon)
+    const filename = `${icon}.svg`
     try {
-      const response = await fetch(`${assetRoot}/${filename}`, { signal: controller.signal })
+      const response = await fetch(pictogramUrl(icon), { signal: controller.signal })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const imageUrl = `data:image/svg+xml,${encodeURIComponent(await response.text())}`
       const image = new Image()
@@ -55,7 +59,7 @@ export function mountPictograms(ready, options = config) {
       await image.decode()
       if (controller.signal.aborted) return
 
-      const [layout, mask] = iconRules(id, imageUrl)
+      const [layout, mask] = iconRules(icon, imageUrl)
       const index = style.sheet.insertRule(layout, style.sheet.cssRules.length)
       try {
         style.sheet.insertRule(mask, index + 1)
@@ -63,7 +67,7 @@ export function mountPictograms(ready, options = config) {
         style.sheet.deleteRule(index)
         throw error
       }
-      ready.add(id)
+      ready.add(icon)
       if (options.diagnostics) console.info(`[Fanatec P1 V2 FR] SVG prêt (${filename}).`)
     } catch (error) {
       if (options.diagnostics && !controller.signal.aborted) {
@@ -72,10 +76,15 @@ export function mountPictograms(ready, options = config) {
     }
   }
 
-  for (const id of ids) void prepare(id)
+  for (const id of ids) void prepare(buttonFileStem(id))
 
   return {
-    classFor: id => ready.has(id) ? `${classPrefix} ${classPrefix}-${id}` : undefined,
+    classFor(id, override) {
+      if (options.pictogramButtons && !options.pictogramButtons.includes(id)) return
+      const icon = override ?? buttonFileStem(id)
+      if (ready.has(icon)) return `${classPrefix} ${classPrefix}-${icon}`
+      if (!pending.has(icon) && Object.hasOwn(iconCatalog, icon)) void prepare(icon)
+    },
     dispose() {
       controller.abort()
       ready.clear()

@@ -1,0 +1,125 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
+import { rowsForWheel } from "../src/wheel-bindings.js"
+import { openProfileSettings, p1Pack, storageKey } from "../src/wheel-profiles.js"
+
+const emptyState = () => ({ custom: {}, selected: {} })
+const fanatec = { vidpid: "00200eb7", name: "Fanatec", imagePack: "fanatec_generic" }
+
+test("le choix de profil et ses pictogrammes sont mémorisés par volant", () => {
+  const data = new Map()
+  const getStorage = () => ({ getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) })
+  const settings = openProfileSettings(emptyState(), getStorage)
+  const fanatecKey = wheelSelectionKey({ wheel0: fanatec }, "wheel0")
+  const mozaKey = '["wheel","0001ABCD","MOZA"]'
+  const { id, persisted } = settings.create(p1Pack, "Circuit")
+  assert.equal(persisted, true)
+  assert.equal(settings.updateIcons(id, { 1: "pack-cam", 2: "inconnue", 99: "pack-cam" }), true)
+  assert.equal(settings.language(), "fr")
+  assert.equal(settings.setLanguage("en"), true)
+  assert.equal(settings.setLanguage("es"), false)
+  assert.equal(settings.select(fanatecKey, id), true)
+  assert.equal(settings.select(mozaKey, "moza-es"), true)
+  assert.equal(settings.select("session-1", p1Pack), false)
+  assert.equal(settings.selected("session-1"), p1Pack)
+
+  const reloaded = openProfileSettings(emptyState(), getStorage)
+  assert.equal(reloaded.language(), "en")
+  assert.equal(reloaded.selected(wheelSelectionKey({ wheel4: fanatec }, "wheel4")), id)
+  assert.equal(reloaded.selected(mozaKey), "moza-es")
+  assert.equal(reloaded.selected("session-1"), undefined)
+  assert.deepEqual(reloaded.profile(id).icons, { 1: "pack-cam" })
+  assert.equal(reloaded.select(fanatecKey, ""), true)
+  assert.equal(openProfileSettings(emptyState(), getStorage).selected(fanatecKey), undefined)
+  assert.ok(data.has(storageKey))
+})
+
+test("deux volants indiscernables reçoivent des clés temporaires distinctes", () => {
+  const hardware = { wheel0: fanatec, wheel1: { ...fanatec }, keyboard0: fanatec }
+  const first = wheelSelectionKey(hardware, "wheel0")
+  assert.match(first, /^session-/)
+  assert.equal(wheelSelectionKey(hardware, "wheel0"), first)
+  assert.notEqual(wheelSelectionKey(hardware, "wheel1"), first)
+  assert.notEqual(wheelSelectionKey({ ...hardware, wheel0: { ...fanatec } }, "wheel0"), first)
+  assert.equal(wheelSelectionKey(hardware, "keyboard0"), undefined)
+})
+
+test("la suppression ne retire que le profil personnalisé choisi et ses associations", () => {
+  const data = new Map()
+  const getStorage = () => ({ getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) })
+  const settings = openProfileSettings(emptyState(), getStorage)
+  const { id: toRemove } = settings.create(p1Pack, "Circuit")
+  const { id: toKeep } = settings.create(p1Pack, "Route")
+  const first = '["wheel","00200EB7","A"]'
+  const second = '["wheel","00200EB7","B"]'
+  const third = '["wheel","00200EB7","C"]'
+  settings.select(first, toRemove)
+  settings.select(second, toRemove)
+  settings.select(third, toKeep)
+  settings.select("session-1", toRemove)
+  settings.setLanguage("en")
+
+  assert.equal(settings.remove(p1Pack), undefined)
+  assert.equal(settings.remove(toRemove), true)
+  assert.equal(settings.remove(toRemove), undefined)
+  assert.equal(settings.selected("session-1"), undefined)
+  const reloaded = openProfileSettings(emptyState(), getStorage)
+  assert.deepEqual(reloaded.customIds(), [toKeep])
+  assert.equal(reloaded.language(), "en")
+  assert.equal(reloaded.selected(first), undefined)
+  assert.equal(reloaded.selected(second), undefined)
+  assert.equal(reloaded.selected(third), toKeep)
+  assert.equal(reloaded.profile(p1Pack).base, p1Pack)
+})
+
+test("la vue inverse les associations, garde les combinaisons et ignore les axes", () => {
+  const combined = { action: "reset", multiControls: [{ control: "BUTTON1" }, { devName: "keyboard0", control: "lshift" }] }
+  const [device] = readBeamngWheels({
+    controllers: { wheel0: fanatec, keyboard0: {} },
+    actions: { reset: { title: "Réinitialiser" } },
+    bindings: [{
+      devname: "wheel0", contents: { bindings: [
+        combined, combined, { action: "horn", control: "button1" },
+        { action: "extra", control: "button99" }, { action: "steer", control: "xaxis", isAxis: true },
+      ] },
+    }],
+  })
+  const settings = openProfileSettings(emptyState(), () => undefined)
+  const rows = rowsForWheel(device, settings.profile(device.defaultPack))
+  assert.equal(device.bindingsAvailable, true)
+  assert.equal(device.defaultPack, p1Pack)
+  assert.equal(rows.length, 21)
+  assert.deepEqual(rows.find(row => row.id === "1").actions, [
+    { action: "Réinitialiser", combination: ["VUE", "lshift"] }, { action: "horn", combination: [] },
+  ])
+  assert.deepEqual(rows.find(row => row.id === "0").actions, [])
+  assert.deepEqual(rows.find(row => row.id === "99").actions, [{ action: "extra", combination: [] }])
+  assert.equal(readBeamngWheels({ controllers: { wheel0: fanatec }, bindings: {} })[0].bindingsAvailable, false)
+})
+
+test("une panne de stockage laisse le réglage accessible pour la session", () => {
+  const settings = openProfileSettings(emptyState(), () => { throw new Error("Stockage désactivé") })
+  assert.equal(settings.setLanguage("en"), false)
+  assert.equal(settings.language(), "en")
+  const { id, persisted } = settings.create(p1Pack, "Session")
+  assert.equal(persisted, false)
+  assert.equal(settings.select('["wheel","00200EB7"]', id), false)
+  assert.equal(settings.selected('["wheel","00200EB7"]'), id)
+})
+
+test("la création exige un modèle de base et la modification conserve le même profil", () => {
+  const settings = openProfileSettings(emptyState(), () => undefined)
+  assert.equal(settings.create("", "Circuit"), undefined)
+  assert.equal(settings.create(p1Pack, "   "), undefined)
+  assert.equal(settings.updateIcons(p1Pack, { 1: "pack-cam" }), undefined)
+  const { id } = settings.create("moza-es", " Circuit ")
+  assert.equal(settings.create(id, "Copie"), undefined)
+  assert.deepEqual(settings.profile(id).icons, {})
+  assert.equal(settings.updateIcons(id, { n: "pack-cam" }), false)
+  assert.deepEqual(settings.customIds(), [id])
+  assert.equal(settings.profile(id).base, "moza-es")
+  assert.equal(settings.profile(id).name, "Circuit")
+  assert.deepEqual(settings.profile(id).icons, { n: "pack-cam" })
+  assert.deepEqual(settings.profile("moza-es").icons, {})
+})

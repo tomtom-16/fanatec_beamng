@@ -1,0 +1,90 @@
+import { iconCatalog, packs } from "./button-mapping.js"
+
+export const p1Pack = "fanatec-p1-v2"
+export const storageKey = "mon-volant.profiles.v1"
+
+export function openProfileSettings(state, getStorage = () => globalThis.localStorage) {
+  let storage
+  try {
+    storage = getStorage()
+    const saved = JSON.parse(storage?.getItem(storageKey) ?? "{}")
+    if (saved?.language === "fr" || saved?.language === "en") state.language = saved.language
+    for (const [id, profile] of Object.entries(saved?.custom ?? {})) {
+      if (!/^custom-[a-z\d-]+$/.test(id) || !Object.hasOwn(packs, profile?.base) ||
+          typeof profile.name !== "string" || !profile.name.trim()) continue
+      state.custom[id] = {
+        base: profile.base, name: profile.name.trim().slice(0, 48),
+        icons: validIcons(profile.base, profile.icons),
+      }
+    }
+    for (const [device, id] of Object.entries(saved?.selected ?? {})) {
+      if (device.startsWith("[") && (Object.hasOwn(packs, id) || Object.hasOwn(state.custom, id))) {
+        state.selected[device] = id
+      }
+    }
+  } catch {
+    storage = undefined
+  }
+
+  function persist() {
+    try {
+      if (!storage) return false
+      const selected = Object.fromEntries(Object.entries(state.selected).filter(([key]) => key.startsWith("[")))
+      storage.setItem(storageKey, JSON.stringify({ selected, custom: state.custom, language: state.language }))
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  return {
+    language: () => state.language ?? "fr",
+    setLanguage(language) {
+      if (language !== "fr" && language !== "en") return false
+      state.language = language
+      return persist()
+    },
+    profile(id) {
+      if (Object.hasOwn(packs, id)) return { ...packs[id], base: id, icons: {} }
+      if (!Object.hasOwn(state.custom, id)) return undefined
+      const { base, name, icons } = state.custom[id]
+      return { ...packs[base], base, name, icons }
+    },
+    ids: () => [...Object.keys(packs), ...Object.keys(state.custom)],
+    baseIds: () => Object.keys(packs),
+    customIds: () => Object.keys(state.custom),
+    selected: key => key && state.selected[key],
+    select(key, id) {
+      const selected = { ...state.selected }
+      if (id) selected[key] = id
+      else delete selected[key]
+      state.selected = selected
+      return key.startsWith("[") && persist()
+    },
+    create(base, name) {
+      if (!Object.hasOwn(packs, base) || typeof name !== "string" || !name.trim()) return undefined
+      const profileId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
+      state.custom = { ...state.custom, [profileId]: { base, name: name.trim().slice(0, 48), icons: {} } }
+      return { id: profileId, persisted: persist() }
+    },
+    updateIcons(id, icons) {
+      if (!Object.hasOwn(state.custom, id)) return undefined
+      const profile = state.custom[id]
+      state.custom = { ...state.custom, [id]: { ...profile, icons: validIcons(profile.base, icons) } }
+      return persist()
+    },
+    remove(id) {
+      if (!Object.hasOwn(state.custom, id)) return undefined
+      const custom = { ...state.custom }
+      delete custom[id]
+      state.custom = custom
+      state.selected = Object.fromEntries(Object.entries(state.selected).filter(([, profile]) => profile !== id))
+      return persist()
+    },
+  }
+}
+
+function validIcons(base, icons) {
+  return Object.fromEntries(Object.entries(icons ?? {}).filter(([id, icon]) =>
+    Object.hasOwn(packs[base].buttons, id) && Object.hasOwn(iconCatalog, icon)))
+}

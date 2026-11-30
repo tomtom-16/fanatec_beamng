@@ -1,10 +1,12 @@
 # Fanatec P1 V2 ImagePack pour BeamNG.drive
 
-Le mod affiche 20 pictogrammes SVG dans les indications de commande qui utilisent le composant Vue `BngBinding`. Il cible le périphérique `00200EB7` lorsque le profil utilise `fanatec_generic` ou `fanatec_p1_v2`. Les pictogrammes et les libellés suivent les boutons physiques, quelle que soit l’action associée.
+Le mod affiche les pictogrammes du Fanatec P1 V2 dans les indications de commande qui utilisent le composant Vue `BngBinding`. Il cible le volant `00200EB7` avec le pack `fanatec_generic` ou `fanatec_p1_v2`. Les pictogrammes et les libellés suivent les boutons physiques, quelle que soit l’action associée.
 
 Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de la 0.2.1 et de ses 19 SVG depuis le ZIP utilisateur. La présentation agrandie a été validée en jeu par l’utilisateur.
 
-- [Aperçu HTML hors ligne](preview/index.html)
+La version 0.3.0 ajoute **Wheel Hub**, avec une interface en français et en anglais. L’aperçu interactif utilise des contrôleurs simulés pour essayer la liste des actions par bouton, le choix du profil et la personnalisation des icônes. Le panneau et la lecture des affectations de cette version restent à valider dans BeamNG. Les packs CSL GT3, MOZA ES Lite, ES et ESX attendent leurs relevés d’identifiants en jeu.
+
+- [Aperçu Wheel Hub hors ligne](preview/index.html)
 - [Installation, vérification en jeu et retour arrière](docs/installation.md)
 - [Correspondance des boutons](docs/button-mapping.md)
 - [Architecture et configuration](docs/architecture.md)
@@ -15,6 +17,22 @@ Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de l
 
 Utiliser PowerShell 7 et Node.js 22.15 ou ultérieur. Le projet ne dépend d’aucun paquet npm.
 
+Pour essayer **Wheel Hub** depuis VS Code sans BeamNG, ouvrir le dépôt, puis exécuter ces commandes dans le terminal PowerShell intégré.
+
+```powershell
+npm run preview
+Invoke-Item .\preview\index.html
+npm test
+```
+
+Le navigateur permet d’essayer les profils d’icônes, les affectations simulées et le changement de langue. BeamNG reste nécessaire pour vérifier les affectations actives et les identifiants des boutons physiques.
+
+Dans **Profils → Affecter**, sélectionner le contrôleur et appliquer un profil. Les éventuelles combinaisons de touches et de boutons s’affichent directement sous les actions concernées.
+
+Dans **Profils → Créer**, sélectionner un modèle de base et donner un nom au profil personnalisé. Dans **Profils → Gérer**, les modèles de base sont en lecture seule et le bouton **Modifier** enregistre le changement d’icône dans le profil personnalisé sélectionné. La suppression d’un profil remet en mode automatique les contrôleurs qui l’utilisaient.
+
+Les tableaux affichent les identifiants BeamNG connus, comme `button0` et `upov`, ainsi que le pictogramme et son libellé texte dans deux colonnes. Un tiret indique un identifiant à relever.
+
 ```powershell
 npm test
 npm run preview
@@ -23,4 +41,4 @@ npm run preview
 ./scripts/diagnose.ps1
 ```
 
-Le build produit `dist/fanatec_p1_v2_imagepack-0.2.1.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur.
+Le build produit `dist/fanatec_p1_v2_imagepack-0.3.0.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.

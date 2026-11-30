@@ -31,3 +31,8 @@ Le `README.md` embarqué dans `ui/ui-vue/mods` décrit les imports `@/…`, les 
 `BngBinding` accepte déjà une classe CSS sur chaque segment de commande. La 0.2 utilise ce point de raccord pour afficher les SVG en masque avec la couleur du thème. La 0.2.1 retire le `labelIcon` ajouté par BeamNG aux boutons numérotés lorsque leur SVG est prêt, ce qui leur donne la même présentation que les commandes POV. Les composants qui passent exclusivement par `ownIcon`, comme certaines vues de `BngControllerHint`, continuent à utiliser le registre natif.
 
 L’œil a été essayé en premier dans Chrome avec un gabarit reproduisant le balisage pertinent de `BngBinding`. Le test a vérifié la couleur du masque sur deux thèmes, le repli texte sur une réponse HTTP 404 et le retrait du style au déchargement. Avec la 0.2.0, l’utilisateur a observé les directions seules et les pictogrammes des boutons à côté du volant. Le journal de la 0.2.1 confirme le chargement des 19 SVG depuis le ZIP utilisateur. L’utilisateur a validé la présentation agrandie en jeu.
+
+## Wheel Hub en 0.3.0
+
+- Hors jeu, Chrome a ouvert l’aperçu depuis un fichier local. Le parcours a couvert les associations simulées, le changement de profil par contrôleur, l’enregistrement d’un pictogramme personnalisé, la restauration de l’icône du pack et la mémorisation après rechargement. Le dialogue a aussi été ouvert, fermé et retiré dans Chrome avec des contrôleurs simulés.
+- En jeu, il reste à vérifier le montage du panneau dans le navigateur intégré, l’accès aux affectations actives via le store et la durée de vie du stockage local. Les nouveaux packs utilisent des clés physiques provisoires. Leurs identifiants d’entrée et le ciblage des contrôleurs devront être relevés sur les volants disponibles.

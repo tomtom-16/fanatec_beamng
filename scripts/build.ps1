@@ -25,7 +25,7 @@ try {
     } finally {
         $zip.Dispose()
     }
-    Assert-ModArchive $temporaryArchive
+    Assert-ModArchive $temporaryArchive -Current
     [IO.File]::Move($temporaryArchive, $releaseArchive, $true)
 } finally {
     if (Test-Path -LiteralPath $temporaryArchive) { Remove-Item -LiteralPath $temporaryArchive }

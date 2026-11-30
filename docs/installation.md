@@ -13,7 +13,14 @@ Pour passer de la 0.1 à la 0.2, désinstaller d’abord la 0.1 avec le ZIP qui 
 
 Les scripts lisent `installPath` et `userFolder` dans l’INI du lanceur et utilisent le dossier `current` par défaut. Passer `-UserPath` pour une session lancée avec un chemin différent, et `-GamePath` pour désigner explicitement l’installation à protéger. Aucun droit administrateur n’est requis pour le ZIP utilisateur. L’installation refuse de remplacer un fichier différent à la destination. [Détection du dossier utilisateur et de la version](https://documentation.beamng.com/support/version/)
 
-## Vérifier dans BeamNG
+## Vérifier la 0.3.0 dans BeamNG
+
+1. Avec ton accord, installer le ZIP de la 0.3.0 dans le dossier utilisateur. Si une version précédente occupe la destination, utiliser son archive d’origine avec `uninstall.ps1 -Archive` pour la sauvegarder avant l’installation de la 0.3.0.
+2. Dans le menu du jeu, chercher **Wheel Hub** en bas à gauche, ouvrir le panneau et sélectionner le P1 V2. Confirmer que la liste correspond à **Options → Contrôles → Associations** pour un bouton affecté, un bouton libre et une combinaison. Si le panneau affiche « Affectations actives indisponibles », relever la version de BeamNG et inspecter la structure des données du store avant de corriger l’adaptateur.
+3. Dans **Profils → Créer**, créer un profil personnalisé à partir du modèle P1 V2. Dans **Profils → Gérer**, choisir une icône différente pour l’œil. Dans **Profils → Affecter**, choisir ce profil pour le P1 V2 et l’appliquer. Confirmer la nouvelle icône dans une indication de commande qui utilise `BngBinding`. Refaire l’essai après reconnexion et redémarrage. Si BeamNG présente deux instances indiscernables, vérifier le choix par instance pendant la session.
+4. Pour chaque CSL GT3 ou MOZA disponible, relever le modèle, le mode du périphérique, le VID/PID, le pack visible et l’identifiant de chaque commande dans l’affichage matériel de BeamNG. Tester séparément les directions, rotatifs et palettes. Ces relevés permettront d’activer les nouveaux packs sur les contrôleurs compatibles.
+
+## Vérifier le rendu P1 V2
 
 1. Lancer le jeu avec les mods activés et vérifier la présence du ZIP dans le gestionnaire. Avec les diagnostics activés sur la 0.2, chercher `[Fanatec P1 V2 FR] Pack actif (pictogrammes).` et `[Fanatec P1 V2 FR] SVG prêt (button1.svg).` dans la console système ou dans `beamng.log`. Avec le mode texte, l’activation indique `Pack actif (texte).`.
 2. Dans **Options → Contrôles → Associations**, chercher **Caméra suivante** et contrôler le pictogramme de l’œil. Le mode texte doit afficher `VUE`. Vérifier des indications en jeu, une combinaison, un bouton non répertorié, un axe, et une indication clavier ou manette.

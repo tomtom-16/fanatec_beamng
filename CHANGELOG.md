@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 0.3.0 — 30 novembre 2026
+
+- Aperçu interactif **Wheel Hub** avec actions par bouton, combinaisons, choix du profil par contrôleur et pictogrammes personnalisables.
+- Catalogue de pictogrammes pour le Fanatec CSL Steering Wheel GT3 et les MOZA ES Lite, ES et ESX. Les associations physiques restent à confirmer dans BeamNG.
+- Panneau de validation livré dans le ZIP. L’accès au panneau, la lecture des affectations et la mémorisation dans BeamNG restent à vérifier en jeu.
+
 ## 0.2.1 — 29 novembre 2026
 
 - Chaque SVG s’affiche seul dans `BngBinding`, avec la même taille pour les boutons numérotés et les directions du joystick. Le dessin de l’œil occupe une plus grande partie du cadre.

@@ -1,28 +1,22 @@
-import { buttons } from "./button-mapping.js"
-import { config } from "./config.js"
+import { buttons, buttonId } from "./button-mapping.js"
+import { isWheelP1 } from "./beamng-wheel-data.js"
 
-function buttonId(control) {
-  if (typeof control !== "string" && typeof control !== "number") return undefined
-  return String(control).toLowerCase().replace(/^button(?=\d+$)/, "")
-}
-
-export function customize(viewer, controllers, onLabel, pictogramClass) {
+export function customize(viewer, controllers, onLabel, pictogramClass, iconOverride) {
   if (!viewer || typeof viewer !== "object") return viewer
 
   let result = viewer
   const id = buttonId(viewer.control)
-  const vidpid = controllers?.[viewer.devName]?.vidpid
   if (
     Object.hasOwn(buttons, id) &&
     !viewer.isAxis &&
     /^wheel\d+$/.test(viewer.devName) &&
-    config.imagePacks.includes(viewer.imagePack) &&
-    typeof vidpid === "string" && vidpid.toUpperCase() === config.vidpid
+    isWheelP1(controllers?.[viewer.devName], viewer.imagePack)
   ) {
     const { label } = buttons[id]
     result = { ...viewer, control: label, ownLabel: label }
     delete result.controlSegments
-    const iconClass = pictogramClass?.(id)
+    const override = iconOverride?.(viewer.devName, id, viewer.imagePack)
+    const iconClass = pictogramClass?.(id, override)
     if (iconClass) {
       delete result.labelIcon
       result.controlSegments = [{ value: label, class: iconClass }]
@@ -33,7 +27,7 @@ export function customize(viewer, controllers, onLabel, pictogramClass) {
   for (const key of ["variants", "multiControls"]) {
     const children = viewer[key]
     if (!Array.isArray(children)) continue
-    const updated = children.map(child => customize(child, controllers, onLabel, pictogramClass))
+    const updated = children.map(child => customize(child, controllers, onLabel, pictogramClass, iconOverride))
     if (updated.some((child, index) => child !== children[index])) {
       if (result === viewer) result = { ...viewer }
       result[key] = updated

@@ -15,10 +15,10 @@ function Assert-Throws([scriptblock] $Operation, [string] $Message) {
     throw "Erreur attendue : $Message"
 }
 
-Assert-ModArchive $releaseArchive
+Assert-ModArchive $releaseArchive -Current
 $zip = [IO.Compression.ZipFile]::OpenRead($releaseArchive)
 try {
-    Assert-Condition ($zip.Entries.Count -eq 26) 'Le ZIP doit contenir les six modules et les 20 SVG.'
+    Assert-Condition ($zip.Entries.Count -eq $modFiles.Count) 'Le ZIP doit contenir tous les modules et pictogrammes.'
     foreach ($entry in $zip.Entries) {
         $name = $entry.FullName.Substring($entryRoot.Length + 1)
         $source = Join-Path $projectRoot "src/$name"
@@ -37,7 +37,7 @@ try {
 } finally {
     $zip.Dispose()
 }
-Write-Output 'OK — structure du ZIP, six modules et 20 SVG valides.'
+Write-Output 'OK — structure du ZIP, modules et SVG valides.'
 
 Assert-BeamNGClosed
 $fixtureName = "fanatec-p1-v2-test-$([guid]::NewGuid())"

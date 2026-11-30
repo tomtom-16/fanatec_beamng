@@ -8,6 +8,10 @@
 | [`src/button-mapping.js`](../src/button-mapping.js) | Référence des identifiants, inscriptions et libellés |
 | [`src/config.js`](../src/config.js) | Ciblage, mode d’affichage, sélection des pictogrammes et diagnostics |
 | [`src/pictograms.js`](../src/pictograms.js) et [`src/icons/`](../src/icons) | Chargement des SVG et feuille de style du mod |
+| [`src/wheel-panel.js`](../src/wheel-panel.js) | Interface commune à l’aperçu et au panneau BeamNG |
+| [`src/wheel-language.js`](../src/wheel-language.js) | Textes du panneau en français et en anglais |
+| [`src/wheel-profiles.js`](../src/wheel-profiles.js) | Sélection des profils, pictogrammes personnalisés et stockage local |
+| [`src/beamng-wheel-data.js`](../src/beamng-wheel-data.js) et [`src/wheel-bindings.js`](../src/wheel-bindings.js) | Adaptateur du store et regroupement des actions par bouton |
 | [`scripts/`](../scripts) | Aperçu, packaging et gestion du ZIP utilisateur |
 | [`tests/`](../tests) | Contrats JavaScript et essais PowerShell |
 
@@ -16,6 +20,10 @@
 Pour un bouton connu du périphérique cible, la transformation copie l’objet, renseigne `control` et `ownLabel` et retire le cache `controlSegments`. BeamNG reconstruit les segments au rendu. Le parcours récursif traite `variants` et `multiControls`. Il conserve les références des objets et branches inchangés, ainsi que les propriétés graphiques et l’action originale. Les métadonnées d’un périphérique peuvent arriver après le chargement du mod. Le premier appel qui les voit peut alors appliquer les libellés.
 
 Pour chaque SVG, le mod lit la ressource depuis le système de fichiers virtuel, la convertit en URL de données et la fait décoder par le navigateur. Lorsque les règles de style sont également installées, un ensemble réactif signale à `BngBinding` que son segment peut recevoir la classe du pictogramme. Le segment prêt s’affiche seul et le mod retire `labelIcon` de la copie. Le masque reprend `currentColor` et le texte du segment reste accessible. Les boutons dont le SVG échoue gardent le rendu texte natif avec leur `labelIcon` d’origine. Le déchargement interrompt les requêtes, vide l’ensemble et retire la feuille de style.
+
+Le point d’entrée Vue monte un bouton **Wheel Hub** et un dialogue HTML dans le document. Pour cet essai, l’adaptateur traite `store.bindings` sous la forme d’une liste d’entrées `{ devname, contents: { bindings } }`. Cette forme dans le store Vue et le rendu du dialogue dans le navigateur intégré restent à confirmer. Faute de données reconnues, le dialogue indique que les affectations sont indisponibles. L’aperçu utilise directement des actions simulées dans le format du panneau.
+
+Les associations, les profils personnalisés et le choix de langue sont stockés sous la clé historique `mon-volant.profiles.v1`. Un volant unique est reconnu par son VID/PID et son nom. Si deux volants ont la même identité, leurs associations restent séparées pendant la session tant que les objets de contrôleur restent stables. Les profils dérivés du P1 V2 peuvent changer les pictogrammes de ce volant dans `BngBinding`. Les profils provisoires sont sélectionnables dans l’aperçu. Leur activation dans BeamNG attend le relevé des boutons et des identifiants de contrôleur.
 
 ## Réglages
 

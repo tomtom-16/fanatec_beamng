@@ -5,8 +5,12 @@ $modName = 'fanatec_p1_v2_imagepack'
 $version = (Get-Content -Raw -LiteralPath (Join-Path $projectRoot 'package.json') | ConvertFrom-Json).version
 $releaseArchive = Join-Path $projectRoot "dist/$modName-$version.zip"
 $textModFiles = @('index.js', 'config.js', 'button-mapping.js', 'customize.js', 'viewer-hook.js')
-$modFiles = $textModFiles + 'pictograms.js' + @(
-    Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src/icons') -Filter '*.svg' -File |
+$legacyIcons = @(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21, 24, 26 | ForEach-Object { "icons/button$_.svg" }) +
+    @('icons/rpov.svg', 'icons/lpov.svg', 'icons/dpov.svg', 'icons/upov.svg')
+$legacySvgFiles = $textModFiles + 'pictograms.js' + $legacyIcons
+$legacyWheelFiles = $legacySvgFiles + 'icons/button27.svg'
+$modFiles = $legacyWheelFiles + @('beamng-wheel-data.js', 'wheel-bindings.js', 'wheel-language.js', 'wheel-panel.js', 'wheel-profiles.js') + @(
+    Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src/icons') -Filter 'pack-*.svg' -File |
         Sort-Object Name | ForEach-Object { "icons/$($_.Name)" }
 )
 $entryRoot = "ui/ui-vue/mods/$modName"
@@ -68,13 +72,18 @@ function Assert-BeamNGClosed {
     }
 }
 
-function Assert-ModArchive([string] $Archive) {
+function Assert-ModArchive([string] $Archive, [switch] $Current) {
     $path = (Resolve-Path -LiteralPath $Archive).ProviderPath
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($path)
     try {
         $actual = @($zip.Entries | ForEach-Object { $_.FullName })
-        $files = if ($actual.Count -eq $textModFiles.Count) { $textModFiles } else { $modFiles }
+        $files = $modFiles
+        if (!$Current) {
+            if ($actual.Count -eq $textModFiles.Count) { $files = $textModFiles }
+            elseif ($actual.Count -eq $legacySvgFiles.Count) { $files = $legacySvgFiles }
+            elseif ($actual.Count -eq $legacyWheelFiles.Count) { $files = $legacyWheelFiles }
+        }
         $expected = $files | ForEach-Object { "$entryRoot/$_" }
         if ($actual.Count -ne $files.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
             throw "Structure du ZIP inattendue : $path"

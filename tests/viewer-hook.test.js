@@ -107,3 +107,19 @@ test("le cycle du hook crée et retire le rendu des pictogrammes exactement une 
   assert.equal(disposed, 1)
   assert.equal(read(store), store.viewer)
 })
+
+test("le pictogramme du profil actif est résolu pour chaque affichage", () => {
+  const store = makeStore()
+  let override
+  const stop = attachViewerHook(store, {
+    iconOverride(device, id, pack) {
+      assert.deepEqual([device, id, pack], ["wheel9", "7", "fanatec_generic"])
+      return override
+    },
+    createPictograms: () => ({ classFor: (id, icon) => icon ?? id, dispose() {} }),
+  })
+  assert.equal(read(store).controlSegments[0].class, "7")
+  override = "pack-cam"
+  assert.deepEqual(read(store).controlSegments, [{ value: "1", class: "pack-cam" }])
+  stop()
+})

@@ -1,0 +1,74 @@
+import { mountWheelPanel } from "../src/wheel-panel.js"
+import { openProfileSettings } from "../src/wheel-profiles.js"
+
+const input = (device, id, label) => ({ device, id, label })
+const assignment = (action, ...controls) => ({ action, controls })
+
+const testText = {
+  en: {
+    fanatec: "Fanatec base", moza: "MOZA base", camera: "Next camera", horn: "Horn",
+    up: "Shift up", down: "Shift down", recenter: "Recenter camera", reset: "Reset vehicle", shift: "Shift",
+    menu: "Open radial menu", left: "Left turn signal", right: "Right turn signal",
+  },
+  fr: {
+    fanatec: "Base Fanatec", moza: "Base MOZA", camera: "Caméra suivante", horn: "Klaxon",
+    up: "Rapport supérieur", down: "Rapport inférieur", recenter: "Recentrer la caméra",
+    reset: "Réinitialiser le véhicule", shift: "Maj", menu: "Ouvrir le menu radial",
+    left: "Clignotant gauche", right: "Clignotant droit",
+  },
+}
+
+function devicesFor(language) {
+  const { fanatec, moza, camera, horn, up, down, recenter, reset, shift, menu, left, right } = testText[language]
+  return [
+    {
+      id: "wheel0", key: '["demo","fanatec"]', name: fanatec, defaultPack: "fanatec-p1-v2",
+      compatible: ["fanatec-p1-v2", "fanatec-csl-gt3"],
+      bindingsAvailable: true, buttons: ["12"],
+      bindings: [
+        assignment(camera, input("wheel0", "1")),
+        assignment(horn, input("wheel0", "10")),
+        assignment(up, input("wheel0", "4")),
+        assignment(down, input("wheel0", "5")),
+        assignment(recenter, input("wheel0", "24"), input("wheel0", "upov")),
+        assignment(reset, input("keyboard0", "shift", shift), input("wheel0", "26")),
+      ],
+      byPack: {
+        "fanatec-csl-gt3": {
+          buttons: [],
+          bindings: [
+            assignment(camera, input("wheel0", "view")),
+            assignment(up, input("wheel0", "shift-up")),
+            assignment(down, input("wheel0", "shift-down")),
+            assignment(recenter, input("wheel0", "funky-click"), input("wheel0", "upov")),
+          ],
+        },
+      },
+    },
+    {
+      id: "wheel1", key: '["demo","moza"]', name: moza, defaultPack: "moza-es-lite",
+      compatible: ["moza-es-lite", "moza-es", "moza-esx"],
+      bindingsAvailable: true,
+      bindings: [
+        assignment(up, input("wheel1", "shift-up")),
+        assignment(down, input("wheel1", "shift-down")),
+        assignment(menu, input("wheel1", "menu")),
+        assignment(left, input("wheel1", "lpov")),
+        assignment(right, input("wheel1", "rpov")),
+      ],
+    },
+  ]
+}
+
+const catalogueText = [...document.querySelectorAll("[data-en]")].map(node =>
+  ({ node, fr: node.textContent, en: node.dataset.en }))
+mountWheelPanel(document.querySelector("#wheel-hub"), {
+  getDevices: devicesFor,
+  settings: openProfileSettings({ selected: {}, custom: {} }),
+  iconUrl: id => "../src/icons/" + id + ".svg",
+  simulated: true,
+  onLanguageChange(language) {
+    document.documentElement.lang = language
+    for (const item of catalogueText) item.node.textContent = item[language]
+  },
+})
