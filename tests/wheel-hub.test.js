@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { listenForWheelButton, observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
-import { buttons, p1Layout } from "../src/button-mapping.js"
+import { packs } from "../src/button-mapping.js"
 import { attachViewerHook } from "../src/viewer-hook.js"
 import { rowsForWheel } from "../src/wheel-bindings.js"
 import { openProfileSettings, p1Pack, storageKey } from "../src/wheel-profiles.js"
@@ -40,8 +40,19 @@ test("l’identification accepte les boutons libres et directions du volant choi
   assert.equal(handlers.size, 0)
 })
 
-test("le schéma P1 V2 place chacun des vingt boutons du catalogue", () => {
-  assert.deepEqual(Object.keys(p1Layout).sort(), Object.keys(buttons).sort())
+test("les schémas utilisent les identifiants de leur pack et survivent à la création d’un profil", () => {
+  const settings = openProfileSettings(emptyState(), () => undefined)
+  for (const [base, { diagram, buttons, aliases }] of Object.entries(packs)) {
+    // Sur l’ESX, LB et RB désignent les palettes en mode Xbox.
+    const expected = Object.keys(buttons).filter(id => base !== "moza-esx" || !["lb", "rb"].includes(id))
+    assert.deepEqual(Object.keys(diagram.points).sort(), expected.sort(), base)
+    if (aliases) {
+      assert.equal(diagram.points[aliases["shift-down"]][2], "paddle")
+      assert.equal(diagram.points[aliases["shift-up"]][2], "paddle")
+    }
+    const { id } = settings.create(base, "Circuit")
+    assert.deepEqual(settings.profile(id).diagram, diagram)
+  }
 })
 
 test("les boutons ajoutés sont propres au profil et rejoignent leurs affectations existantes", () => {

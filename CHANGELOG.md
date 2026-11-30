@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 0.4.1 — 30 novembre 2026
+
+- Wheel Hub ajoute les schémas interactifs du **Fanatec CSL GT3** et des **MOZA ES Lite, ES et ESX**. Ils suivent le profil de base de la jante, y compris dans les profils personnalisés.
+- L’aperçu hors jeu simule un appui sur une commande du profil choisi et un appui hors profil pour chacun des cinq modèles.
+
 ## 0.4.0 — 30 novembre 2026
 
 - **Appuie pour identifier** affiche l’identifiant d’un bouton du volant sélectionné, y compris d’un bouton absent du tableau. Wheel Hub propose de l’ajouter à un profil personnalisé.

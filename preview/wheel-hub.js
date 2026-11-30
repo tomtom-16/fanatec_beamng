@@ -21,6 +21,12 @@ const testText = {
 
 function devicesFor(language) {
   const { fanatec, moza, camera, horn, up, down, recenter, reset, shift, menu, left, right, lights } = testText[language]
+  const mozaBindings = [
+    assignment(up, input("wheel1", "13")),
+    assignment(down, input("wheel1", "12")),
+    assignment(left, input("wheel1", "lpov")),
+    assignment(right, input("wheel1", "rpov")),
+  ]
   return [
     {
       id: "wheel0", key: '["demo","fanatec"]', name: fanatec, defaultPack: "fanatec-p1-v2",
@@ -50,13 +56,10 @@ function devicesFor(language) {
       id: "wheel1", key: '["demo","moza"]', name: moza, defaultPack: "moza-es-lite",
       compatible: ["moza-es-lite", "moza-es", "moza-esx"],
       bindingsAvailable: true,
-      bindings: [
-        assignment(up, input("wheel1", "13")),
-        assignment(down, input("wheel1", "12")),
-        assignment(menu, input("wheel1", "37")),
-        assignment(left, input("wheel1", "lpov")),
-        assignment(right, input("wheel1", "rpov")),
-      ],
+      bindings: [...mozaBindings, assignment(menu, input("wheel1", "37"))],
+      byPack: {
+        "moza-esx": { bindings: [...mozaBindings, assignment(menu, input("wheel1", "36"))] },
+      },
     },
   ]
 }

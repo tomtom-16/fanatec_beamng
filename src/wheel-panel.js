@@ -1,7 +1,6 @@
-import { buttonFileStem, buttonId, displayInscription, iconCatalog, p1Layout } from "./button-mapping.js"
+import { buttonFileStem, buttonId, displayInscription, iconCatalog, packs } from "./button-mapping.js"
 import { rowsForWheel } from "./wheel-bindings.js"
 import { wheelHubName, wheelText } from "./wheel-language.js"
-import { p1Pack } from "./wheel-profiles.js"
 
 const stylesheet = `
 .wheel-hub { color-scheme: dark; color: #edf1f5; background: #131920; font: 15px/1.5 system-ui, sans-serif; text-align: left; }
@@ -85,6 +84,24 @@ const stylesheet = `
     90% 70%, 63% 70%, 57% 77%, 55% 93%, 45% 93%, 43% 77%, 37% 70%, 10% 70%);
 }
 .wheel-hub .mv-wheel-stripe { left: 48.5%; top: 3%; width: 3%; height: 5%; border-radius: 2px; background: #52a5e0; }
+.wheel-hub .mv-wheel-diagram-moza .mv-wheel-rim { border-radius: 50% 50% 42% 42% / 50% 50% 40% 40%; }
+.wheel-hub .mv-wheel-diagram-moza .mv-wheel-spokes {
+  clip-path: polygon(10% 47%, 24% 42%, 32% 35%, 43% 40%, 57% 40%, 68% 35%, 76% 42%, 90% 47%,
+    90% 63%, 73% 69%, 62% 79%, 57% 93%, 43% 93%, 38% 79%, 27% 69%, 10% 63%);
+}
+.wheel-hub .mv-wheel-diagram-moza .mv-wheel-stripe { background: #d4dce4; }
+.wheel-hub .mv-wheel-diagram-gt3 { aspect-ratio: 1.6; }
+.wheel-hub .mv-wheel-diagram-gt3 .mv-wheel-rim {
+  inset: 14% 5% 7%; border-width: clamp(8px, 5cqw, 28px); border-radius: 15% / 38%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 79% 100%, 79% 0, 21% 0, 21% 100%, 0 100%);
+}
+.wheel-hub .mv-wheel-diagram-gt3 .mv-wheel-spokes {
+  clip-path: polygon(15% 13%, 24% 13%, 39% 25%, 61% 25%, 76% 13%, 85% 13%, 81% 38%, 92% 43%,
+    92% 57%, 80% 60%, 76% 73%, 82% 94%, 18% 94%, 24% 73%, 20% 60%, 8% 57%, 8% 43%, 19% 38%);
+}
+.wheel-hub .mv-wheel-diagram-gt3 .mv-wheel-stripe {
+  left: 46%; top: 32%; width: 8%; height: 12%; background: #131920; border: 1px solid #526374;
+}
 .wheel-hub .mv-wheel-point {
   position: absolute; display: grid; place-items: center; width: 6%; aspect-ratio: 1;
   min-height: 0; padding: 0; transform: translate(-50%, -50%);
@@ -387,6 +404,7 @@ export function mountWheelPanel(root, {
     const rowProfile = usable ? profile : undefined
     if (inspectedId !== undefined) displayedDevice.buttons = [...(displayedDevice.buttons ?? []), inspectedId]
     const rows = rowsForWheel(displayedDevice, rowProfile)
+    const basePack = rowProfile && packs[rowProfile.base]
     if (device.compatible.length) {
       const identify = element("div", undefined, "mv-identify")
       const trigger = button(identification ? t.identifyCancel : t.identify, () => identifyButton(device))
@@ -395,10 +413,13 @@ export function mountWheelPanel(root, {
       if (!listenForButton) identify.append(element("p", t.identifyUnavailable, "mv-note"))
       focused.identify = trigger
       if (identification && simulateButton) {
-        identify.append(button(t.simulateButton, () => simulateButton(device.id)))
-        if (rowProfile?.base === p1Pack) {
-          identify.append(button(t.simulateUnassigned, () => simulateButton(device.id, "button30")))
-        }
+        const sample = displayedDevice.bindings.flatMap(binding => binding.controls)
+          .find(control => control.device === device.id && Object.hasOwn(basePack?.diagram.points ?? {}, control.id))
+        identify.append(button(t.simulateButton, () =>
+          simulateButton(device.id, sample && buttonFileStem(sample.id))))
+        let free = 30
+        while (rows.some(row => row.id === String(free))) free++
+        identify.append(button(t.simulateUnassigned, () => simulateButton(device.id, buttonFileStem(String(free)))))
       }
       details.append(identify)
     } else if (identification) {
@@ -408,10 +429,9 @@ export function mountWheelPanel(root, {
     }
 
     const inspected = rows.find(row => row.id === inspectedId)
-    const showDiagram = rowProfile?.base === p1Pack
-    if (showDiagram || inspected) {
+    if (basePack || inspected) {
       const tools = element("div", undefined, "mv-wheel-tools")
-      if (showDiagram) tools.append(renderWheelMap(rows, rowProfile, t, focused))
+      if (basePack) tools.append(renderWheelMap(rows, basePack, t, focused))
       if (inspected) tools.append(renderButtonDetail(inspected, rowProfile, profileId, device, t))
       details.append(tools)
     }
@@ -427,7 +447,8 @@ export function mountWheelPanel(root, {
 
   function assignedActions(row, device, t) {
     if (!row.actions.length) {
-      return element("span", device.bindingsAvailable ? t.unassigned : t.unavailable, "mv-note")
+      const available = device.bindingsAvailable && buttonId(row.id) !== undefined
+      return element("span", available ? t.unassigned : t.unavailable, "mv-note")
     }
     const list = element("ul")
     for (const { action, combination } of row.actions) {
@@ -438,24 +459,24 @@ export function mountWheelPanel(root, {
     return list
   }
 
-  function renderWheelMap(rows, profile, t, focused) {
+  function renderWheelMap(rows, { name, diagram: { shape, points } }, t, focused) {
     const map = element("figure", undefined, "mv-wheel-map")
-    const caption = element("figcaption", t.p1Diagram)
-    const diagram = element("div", undefined, "mv-wheel-diagram")
+    const caption = element("figcaption", t.wheelDiagram(name))
+    const diagram = element("div", undefined, `mv-wheel-diagram mv-wheel-diagram-${shape}`)
     for (const part of ["rim", "spokes", "stripe"]) {
       const shape = element("span", undefined, "mv-wheel-" + part)
       shape.setAttribute("aria-hidden", "true")
       diagram.append(shape)
     }
     for (const row of rows) {
-      if (!Object.hasOwn(p1Layout, row.id)) continue
-      const [x, y] = p1Layout[row.id]
+      if (!Object.hasOwn(points, row.id)) continue
+      const [x, y, kind] = points[row.id]
       const key = "point-" + row.id
       const point = button(undefined, () => inspectButton(row.id, key), "mv-wheel-point")
-      if (row.id === "4" || row.id === "5") point.classList.add("mv-wheel-paddle")
+      if (kind === "paddle") point.classList.add("mv-wheel-paddle")
       point.style.left = x + "%"
       point.style.top = y + "%"
-      point.title = displayInscription(profile.buttons[row.id].inscription, language)
+      point.title = displayInscription(row.inscription, language)
       point.setAttribute("aria-label", point.title)
       point.setAttribute("aria-pressed", String(row.id === inspectedId))
       setChoiceContent(point, row.icon ? "" : row.label, row.icon)
@@ -470,7 +491,8 @@ export function mountWheelPanel(root, {
     const detail = element("section", undefined, "mv-button-detail")
     const title = profile?.added?.[row.id] ? row.inscription : displayInscription(row.inscription, language)
     const identifier = element("p")
-    identifier.append(element("code", buttonFileStem(row.id)))
+    if (buttonId(row.id) === undefined) identifier.textContent = t.unknownButtonId
+    else identifier.append(element("code", buttonFileStem(row.id)))
     detail.append(element("h2", title), identifier, assignedActions(row, device, t))
     if (!profile) return detail
 
