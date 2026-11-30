@@ -29,7 +29,7 @@ Le navigateur permet d’essayer les profils d’icônes, les affectations simul
 
 Dans **Profils → Affecter**, sélectionner le contrôleur et appliquer un profil. Les éventuelles combinaisons de touches et de boutons s’affichent directement sous les actions concernées.
 
-Dans **Profils → Créer**, sélectionner un modèle de base et donner un nom au profil personnalisé. Dans **Profils → Gérer**, les modèles de base sont en lecture seule et le bouton **Modifier** enregistre le changement d’icône dans le profil personnalisé sélectionné. La suppression d’un profil remet en mode automatique les contrôleurs qui l’utilisaient.
+Dans **Profils → Créer**, sélectionner un modèle de base et donner un nom au profil personnalisé. Dans **Profils → Gérer**, sélectionner le profil personnalisé pour voir son modèle de base et les icônes marquées **Modifiée**. Le bouton **Modifier** permet de choisir une icône et **Rétablir** réapplique l’icône de base affichée sur le bouton. **Rétablir les icônes de base** remet toutes les icônes d’origine après confirmation et conserve le profil personnalisé et ses associations aux contrôleurs. La suppression d’un profil remet en mode automatique les contrôleurs qui l’utilisaient.
 
 Les tableaux affichent les identifiants BeamNG connus, comme `button0` et `upov`, ainsi que le pictogramme et son libellé texte dans deux colonnes. Un tiret indique un identifiant à relever.
 

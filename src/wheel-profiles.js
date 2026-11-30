@@ -85,6 +85,7 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
 }
 
 function validIcons(base, icons) {
+  const buttons = packs[base].buttons
   return Object.fromEntries(Object.entries(icons ?? {}).filter(([id, icon]) =>
-    Object.hasOwn(packs[base].buttons, id) && Object.hasOwn(iconCatalog, icon)))
+    Object.hasOwn(buttons, id) && Object.hasOwn(iconCatalog, icon) && icon !== buttons[id].icon))
 }

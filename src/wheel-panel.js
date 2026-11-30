@@ -28,9 +28,16 @@ const stylesheet = `
   min-height: 2.45rem; max-width: 100%; padding: .35rem .7rem; border: 1px solid #506071;
   border-radius: 6px; color: #edf1f5; background: #222d39; font: inherit; }
 .wheel-hub button, .wheel-hub summary { cursor: pointer; }
+.wheel-hub .mv-choice summary, .wheel-hub .mv-choices button, .wheel-hub .mv-reset-icon {
+  display: flex; align-items: center; gap: .5rem; }
+.wheel-hub .mv-choice summary { list-style: none; }
+.wheel-hub .mv-choice summary::-webkit-details-marker { display: none; }
+.wheel-hub .mv-choice summary::before {
+  content: ""; flex: none; border-block: .25em solid transparent; border-inline-start: .35em solid currentColor; }
+.wheel-hub .mv-choice details[open] > summary::before { transform: rotate(90deg); }
 .wheel-hub .mv-choices { display: grid; gap: .25rem; margin-top: .25rem; max-height: 12rem; overflow: auto; }
 .wheel-hub .mv-choices button { text-align: left; }
-.wheel-hub .mv-choice-icon { width: 1.5rem; height: 1.5rem; margin-inline-end: .5rem; vertical-align: middle; filter: invert(1); }
+.wheel-hub .mv-choice-icon { flex: none; width: 1.5rem; height: 1.5rem; filter: invert(1); }
 .wheel-hub .mv-choices [aria-current="true"] { border-color: #9ddcf6; }
 .wheel-hub .mv-fields:has(details[open]), .wheel-hub .mv-create-profile:has(details[open]), .wheel-hub .mv-header-controls:has(details[open]) { align-items: start; }
 .wheel-hub button:disabled { opacity: .55; cursor: default; }
@@ -55,6 +62,8 @@ const stylesheet = `
 .wheel-hub .mv-edit-column { width: 1%; text-align: center; white-space: nowrap; }
 .wheel-hub .mv-artwork, .wheel-hub .mv-label { width: 1%; text-align: center; white-space: nowrap; }
 .wheel-hub .mv-row-editing { background: #1e2a35; }
+.wheel-hub .mv-icon-changed { display: block; margin-top: .2rem; color: #ace4fa; font-size: .85em; }
+.wheel-hub .mv-edit-actions { display: flex; align-items: center; justify-content: end; gap: .4rem; }
 .wheel-hub .mv-edit { min-width: 5rem; min-height: 2rem; padding: .15rem .5rem; background: #402d5e; border-color: #856aa7; color: #f4eaff; }
 .wheel-hub .mv-edit:hover:not(:disabled), .wheel-hub .mv-edit[aria-expanded="true"] { background: #563c79; }
 .wheel-hub .mv-danger { color: #ffdcdf; background: #552a35; border-color: #a66b78; }
@@ -163,7 +172,7 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   let draft
   let creation = { base: "", name: "" }
   let nameInput
-  let pendingRemoval = false
+  let pendingAction
   let message = []
   let language = settings.language()
   onLanguageChange?.(language)
@@ -299,6 +308,13 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
     editId = draft = undefined
   }
 
+  function saveIcons(icons, focus = "editorProfile") {
+    const persisted = settings.updateIcons(editorProfileId, icons)
+    clearDraft()
+    message = [persisted ? "saved" : "savedForSession"]
+    render(focus)
+  }
+
   function renderCreation(t) {
     const form = element("form", undefined, "mv-create-profile")
     const base = select(t.template, [["", t.chooseTemplate, true], ...settings.baseIds().map(id =>
@@ -346,44 +362,54 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   function renderEditor(t, focused) {
     const profile = settings.profile(editorProfileId)
     const isCustom = settings.customIds().includes(editorProfileId)
+    const base = settings.profile(profile.base)
     const profileSelect = select(t.profile, settings.ids().map(id =>
       [id, profileName(settings.profile(id), t)]), editorProfileId, value => {
       editorProfileId = value
-      pendingRemoval = false
+      pendingAction = undefined
       clearDraft()
       message = []
       render("editorProfile")
     })
     fields.append(profileSelect.field)
     focused.editorProfile = profileSelect.control
-    if (isCustom && !pendingRemoval && editId === undefined) {
-      const remove = button(t.removeProfile, () => {
-        pendingRemoval = true
-        render("cancelRemoval")
-      }, "mv-danger")
-      fields.append(remove)
-      focused.remove = remove
-    }
-    if (pendingRemoval) {
-      fields.append(element("p", t.confirmRemoval(profile.name)))
-      const cancel = button(t.cancel, () => {
-        pendingRemoval = false
-        render("remove")
+    if (isCustom && !pendingAction && editId === undefined) {
+      const reset = button(t.resetIcons, () => {
+        pendingAction = "reset"
+        render("cancelAction")
       })
-      fields.append(cancel, button(t.remove, () => {
+      reset.disabled = Object.keys(profile.icons).length === 0
+      const remove = button(t.removeProfile, () => {
+        pendingAction = "remove"
+        render("cancelAction")
+      }, "mv-danger")
+      fields.append(reset, remove)
+      Object.assign(focused, { reset, remove })
+    }
+    if (pendingAction) {
+      const reset = pendingAction === "reset"
+      fields.append(element("p", reset ? t.confirmReset(profile.name) : t.confirmRemoval(profile.name)))
+      const cancel = button(t.cancel, () => {
+        pendingAction = undefined
+        render(reset ? "reset" : "remove")
+      })
+      fields.append(cancel, button(reset ? t.reset : t.remove, () => {
+        pendingAction = undefined
+        if (reset) {
+          saveIcons({})
+          return
+        }
         const removedId = editorProfileId
         const persisted = settings.remove(removedId)
         if (selected === removedId) selected = undefined
         editorProfileId = profile.base
-        pendingRemoval = false
         clearDraft()
         message = [persisted ? "removed" : "removedForSession"]
         render("editorProfile")
       }, "mv-danger"))
-      focused.cancelRemoval = cancel
+      focused.cancelAction = cancel
     }
-    const notes = []
-    if (!isCustom) notes.push(t.readOnlyProfile)
+    const notes = [isCustom ? t.basedOn(base.name) : t.readOnlyProfile]
     if (profile.provisional) notes.push(t.verifyMapping)
     note.textContent = notes.join(" ")
 
@@ -394,6 +420,8 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
     }
     tableFor(rows, profile, t, [t.editColumn, "mv-edit-column"], (tr, body, row, inscription) => {
       const editing = row.id === editId
+      const baseIcon = base.buttons[row.id].icon
+      const changed = row.icon !== baseIcon
       const edit = button(t.edit, () => {
         editId = row.id
         draft ??= { ...profile.icons }
@@ -401,17 +429,35 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       }, "mv-edit")
       edit.setAttribute("aria-label", t.editIcon + " " + inscription)
       edit.setAttribute("aria-expanded", String(editing))
+      edit.disabled = Boolean(pendingAction)
+      focused["edit-" + row.id] = edit
       const editCell = element("td", undefined, "mv-edit-column")
-      editCell.append(edit)
+      const actions = element("div", undefined, "mv-edit-actions")
+      actions.append(edit)
+      editCell.append(actions)
       tr.append(editCell)
+      if (changed) {
+        tr.querySelector(".mv-artwork").append(element("span", t.changedIcon, "mv-icon-changed"))
+        if (editId === undefined && !pendingAction) {
+          const reset = button(t.resetIcon, () => {
+            const icons = { ...profile.icons }
+            delete icons[row.id]
+            saveIcons(icons, "edit-" + row.id)
+          }, "mv-reset-icon")
+          setChoiceContent(reset, t.resetIcon, baseIcon)
+          reset.setAttribute("aria-label", t.resetIconFor + " " + inscription)
+          actions.append(reset)
+        }
+      }
       if (!editing) return
 
       tr.classList.add("mv-row-editing")
       const choices = Object.entries(iconCatalog)
+        .filter(([id]) => id !== baseIcon)
         .map(([id, text]) => [id, displayInscription(text, language), false, id])
         .sort((left, right) => left[1].localeCompare(right[1], language))
       const picker = select(t.iconFor + " " + inscription,
-        [["", t.packIcon, false, profile.buttons[row.id]?.icon], ...choices], draft[row.id] ?? "", value => {
+        [["", t.packIcon, false, baseIcon], ...choices], draft[row.id] ?? "", value => {
           if (value) draft[row.id] = value
           else delete draft[row.id]
           render("icon")
@@ -428,10 +474,7 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       }))
       form.addEventListener("submit", event => {
         event.preventDefault()
-        const persisted = settings.updateIcons(editorProfileId, draft)
-        clearDraft()
-        message = [persisted ? "saved" : "savedForSession"]
-        render("editorProfile")
+        saveIcons(draft, "edit-" + row.id)
       })
       const editor = element("tr", undefined, "mv-editor")
       const editorCell = element("td")
@@ -466,7 +509,7 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       const tab = button(label, () => {
         if (screen === id) return
         screen = id
-        pendingRemoval = false
+        pendingAction = undefined
         message = []
         render(id)
       })

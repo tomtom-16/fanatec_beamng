@@ -45,6 +45,29 @@ test("deux volants indiscernables reçoivent des clés temporaires distinctes", 
   assert.equal(wheelSelectionKey(hardware, "keyboard0"), undefined)
 })
 
+test("le retour aux icônes de base conserve le profil et ses associations après rechargement", () => {
+  const data = new Map()
+  const getStorage = () => ({ getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) })
+  const key = wheelSelectionKey({ wheel0: fanatec }, "wheel0")
+  const id = "custom-circuit"
+  data.set(storageKey, JSON.stringify({
+    custom: { [id]: { name: "Circuit", base: p1Pack, icons: { 0: "pack-cam", 1: "button1", 2: "pack-s1" } } },
+    selected: { [key]: id },
+  }))
+  const settings = openProfileSettings(emptyState(), getStorage)
+  assert.deepEqual(settings.profile(id).icons, { 0: "pack-cam", 2: "pack-s1" })
+  settings.updateIcons(id, { 0: "button0", 2: "pack-s1" })
+  assert.deepEqual(openProfileSettings(emptyState(), getStorage).profile(id).icons, { 2: "pack-s1" })
+  settings.updateIcons(id, {})
+  const reloaded = openProfileSettings(emptyState(), getStorage)
+  assert.equal(reloaded.selected(key), id)
+  assert.equal(reloaded.profile(id).name, "Circuit")
+  assert.equal(reloaded.profile(id).base, p1Pack)
+  assert.deepEqual(reloaded.profile(id).icons, {})
+  assert.deepEqual(rowsForWheel({ bindings: [] }, reloaded.profile(id)),
+    rowsForWheel({ bindings: [] }, reloaded.profile(p1Pack)))
+})
+
 test("la suppression ne retire que le profil personnalisé choisi et ses associations", () => {
   const data = new Map()
   const getStorage = () => ({ getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) })
