@@ -48,3 +48,9 @@ L’œil a été essayé en premier dans Chrome avec un gabarit reproduisant le 
 
 - `OptionsBody.vue` place les rubriques à gauche et leur contenu dans `.options-content-main`. La 0.3.2 insère le panneau dans cette zone à partir de l’entrée existante sous **Matériel**. La catégorie de commandes conserve sa route BeamNG et gère le retour aux autres rubriques.
 - Hors jeu, Chrome a vérifié l’ouverture dans la zone des options, le retour au contenu natif, le démontage et le remontage du menu, la saisie d’un nom avec accents et l’affichage des SVG avant la sélection. Le menu et le pont Lua étaient simulés. L’intégration de la 0.3.2 reste à vérifier en jeu.
+
+## Actions associées en 0.3.3
+
+- En jeu, l’utilisateur a signalé « Indisponible » sur toutes les lignes de la colonne **Actions associées**.
+- Dans les sources de BeamNG `0.40.6.0.312033`, `services/controls.js` utilise des références internes pour `bindings` et `actions`. `core/input/bindings.lua` publie les affectations actives et les actions dans `InputBindingsChanged` via `notifyUI`, déclarée dans `bridge/LuaFunctionSignatures.js`. Le service natif normalise les listes de commandes reçues sous forme d’objets et expose `findBindingForAction` pour retrouver les boutons des modificateurs.
+- Hors jeu, les tests simulent la réponse du pont Lua, les combinaisons entre périphériques, le filtrage des axes et le cas d’une liste vide. Avec un pont simulé, Chrome a vérifié le premier chargement, l’affichage d’une action et d’un bouton libre, l’actualisation et le déchargement. L’affichage avec le matériel reste à vérifier dans BeamNG.

@@ -41,4 +41,4 @@ npm run preview
 ./scripts/diagnose.ps1
 ```
 
-Le build produit `dist/fanatec_p1_v2_imagepack-0.3.2.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.
+Le build produit `dist/fanatec_p1_v2_imagepack-0.3.3.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.

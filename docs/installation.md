@@ -13,10 +13,10 @@ Pour passer de la 0.1 à la 0.2, désinstaller d’abord la 0.1 avec le ZIP qui 
 
 Les scripts lisent `installPath` et `userFolder` dans l’INI du lanceur et utilisent le dossier `current` par défaut. Passer `-UserPath` pour une session lancée avec un chemin différent, et `-GamePath` pour désigner explicitement l’installation à protéger. Aucun droit administrateur n’est requis pour le ZIP utilisateur. L’installation refuse de remplacer un fichier différent à la destination. [Détection du dossier utilisateur et de la version](https://documentation.beamng.com/support/version/)
 
-## Vérifier la 0.3.2 dans BeamNG
+## Vérifier la 0.3.3 dans BeamNG
 
-1. Après accord, installer le ZIP de la 0.3.2 dans le dossier utilisateur. Si la 0.3.1 est installée, la sauvegarder avec `./scripts/uninstall.ps1 -Archive ./dist/fanatec_p1_v2_imagepack-0.3.1.zip`.
-2. Dans **Options → Contrôles**, ouvrir **Wheel Hub** sur la ligne sous **Matériel** et vérifier que le panneau s’affiche à droite du sous-menu. Passer dans **Générales**, puis revenir dans **Wheel Hub**. Sélectionner le P1 V2 et comparer la liste à celle de **Générales** pour un bouton affecté, un bouton libre et une combinaison. Si le panneau affiche « Affectations actives indisponibles », relever la version de BeamNG et la structure des données reçues par le store.
+1. Après accord, installer le ZIP de la 0.3.3 dans le dossier utilisateur. Si la 0.3.2 est installée, la sauvegarder avec `./scripts/uninstall.ps1 -Archive ./dist/fanatec_p1_v2_imagepack-0.3.2.zip`.
+2. Dans **Options → Contrôles**, ouvrir **Wheel Hub** sur la ligne sous **Matériel** et vérifier que le panneau s’affiche à droite du sous-menu. Passer dans **Générales**, puis revenir dans **Wheel Hub**. Sélectionner le P1 V2 et comparer la liste à celle de **Générales** pour un bouton affecté, un bouton libre et une combinaison. Vérifier aussi le bouton **Actualiser**.
 3. Dans **Profils → Créer**, créer un profil personnalisé à partir du modèle P1 V2. Dans **Profils → Gérer**, ouvrir la liste des icônes de l’œil et vérifier les pictogrammes affichés à côté des libellés avant de faire un choix. Dans **Profils → Affecter**, choisir ce profil pour le P1 V2 et l’appliquer. Confirmer la nouvelle icône dans une indication de commande qui utilise `BngBinding`. Refaire l’essai après reconnexion et redémarrage. Si BeamNG présente deux instances indiscernables, vérifier le choix par instance pendant la session.
 4. Pour chaque CSL GT3 ou MOZA disponible, relever le modèle, le mode du périphérique, le VID/PID, le pack visible et l’identifiant de chaque commande dans l’affichage matériel de BeamNG. Tester séparément les directions, rotatifs et palettes. Ces relevés permettront d’activer les nouveaux packs sur les contrôleurs compatibles.
 

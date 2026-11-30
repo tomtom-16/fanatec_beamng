@@ -1,8 +1,9 @@
 import useControls from "@/services/controls"
+import { $translate } from "@/services"
 import { useBridge } from "@/bridge"
 import { icons } from "@/assets/fonts/bngIcons/bngIcons.js"
 import { shallowReactive } from "vue"
-import { readBeamngWheels, wheelSelectionKey } from "./beamng-wheel-data.js"
+import { observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "./beamng-wheel-data.js"
 import { mountControlsMenu } from "./beamng-wheel-ui.js"
 import { mountPictograms, pictogramUrl } from "./pictograms.js"
 import { attachViewerHook } from "./viewer-hook.js"
@@ -25,12 +26,16 @@ export function onLoad() {
       if (profile?.base === p1Pack) return profile.icons[id]
     },
   })
-  const stopPanel = mountControlsMenu({
-    getDevices: () => readBeamngWheels(store, observedPacks), settings, iconUrl: pictogramUrl,
-    icons, bridge: useBridge,
+  const bridge = useBridge()
+  let menu
+  const bindings = observeBeamngBindings(bridge, () => menu?.refreshAssignments())
+  menu = mountControlsMenu({
+    getDevices: () => readBeamngWheels(store, bindings.snapshot, observedPacks, $translate.instant),
+    requestBindings: bindings.request, settings, iconUrl: pictogramUrl, icons, bridge,
   })
   detach = () => {
-    stopPanel?.()
+    bindings.dispose()
+    menu?.dispose()
     stopHook?.()
   }
 }

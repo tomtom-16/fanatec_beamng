@@ -76,7 +76,9 @@ const stylesheet = `
 @media (max-width: 42rem) { .wheel-hub th, .wheel-hub td { padding-inline: .45rem; } }
 `
 
-export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated = false, inOptions = false, onLanguageChange }) {
+export function mountWheelPanel(root, {
+  getDevices, settings, iconUrl, simulated = false, inOptions = false, onLanguageChange, requestBindings,
+}) {
   const doc = root.ownerDocument
   function element(tag, text, className) {
     const node = doc.createElement(tag)
@@ -167,6 +169,7 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   let deviceId
   let deviceKey
   let selected
+  let refreshButton
   let editorProfileId = settings.ids()[0]
   let editId
   let draft
@@ -232,7 +235,11 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       deviceKey = device?.key
       selected = undefined
     }
-    const refresh = button(t.refresh, () => render("refresh"))
+    const refresh = button(t.refresh, () => {
+      if (requestBindings) requestBindings()
+      else render("refresh")
+    })
+    refreshButton = refresh
     focused.refresh = refresh
     if (!device) {
       note.textContent = t.noWheel
@@ -533,5 +540,11 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   }
 
   render()
-  return { refresh: render, dispose() { releaseNameInput(); style.remove(); content.remove() } }
+  return {
+    refresh: render,
+    refreshAssignments() {
+      if (screen === "assign") render(doc.activeElement === refreshButton ? "refresh" : undefined)
+    },
+    dispose() { releaseNameInput(); style.remove(); content.remove() },
+  }
 }

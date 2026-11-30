@@ -25,17 +25,28 @@ test("le point d’entrée charge une seule fois, décharge et recharge", async 
   const key = Symbol.for("test.fanatec.controls")
   const store = makeStore()
   const original = store.makeViewerObj
+  const bridgeKey = Symbol.for("test.fanatec.bridge")
+  const listeners = new Set()
   globalThis[key] = () => store
+  globalThis[bridgeKey] = () => ({
+    events: {
+      on: (_event, handler) => listeners.add(handler),
+      off: (_event, handler) => listeners.delete(handler),
+    },
+  })
   const resolver = registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier === "@/services/controls") {
         return nextResolve(`data:text/javascript,export default globalThis[Symbol.for("test.fanatec.controls")]`, context)
       }
+      if (specifier === "@/services") {
+        return nextResolve("data:text/javascript,export const $translate = { instant: value => value }", context)
+      }
       if (specifier === "vue") {
         return nextResolve("data:text/javascript,export const shallowReactive = value => value", context)
       }
       if (specifier === "@/bridge") {
-        return nextResolve("data:text/javascript,export const useBridge = () => ({})", context)
+        return nextResolve(`data:text/javascript,export const useBridge = globalThis[Symbol.for("test.fanatec.bridge")]`, context)
       }
       if (specifier === "@/assets/fonts/bngIcons/bngIcons.js") {
         return nextResolve("data:text/javascript,export const icons = {}", context)
@@ -49,10 +60,12 @@ test("le point d’entrée charge une seule fois, décharge et recharge", async 
     const patched = store.makeViewerObj
     onLoad()
     assert.equal(store.makeViewerObj, patched)
+    assert.equal(listeners.size, 1)
     assert.equal(read(store).control, "1")
     onUnload()
     onUnload()
     assert.equal(store.makeViewerObj, original)
+    assert.equal(listeners.size, 0)
     assert.equal(read(store), store.viewer)
     onLoad()
     assert.equal(read(store).control, "1")
@@ -61,6 +74,7 @@ test("le point d’entrée charge une seule fois, décharge et recharge", async 
   } finally {
     resolver.deregister()
     delete globalThis[key]
+    delete globalThis[bridgeKey]
   }
 })
 

@@ -1,7 +1,7 @@
 import { wheelHubName } from "./wheel-language.js"
 import { mountWheelPanel } from "./wheel-panel.js"
 
-export function mountControlsMenu({ icons, bridge, ...options }) {
+export function mountControlsMenu({ icons, bridge, requestBindings, ...options }) {
   const doc = globalThis.document
   if (!doc?.body) return
 
@@ -10,8 +10,8 @@ export function mountControlsMenu({ icons, bridge, ...options }) {
   root.id = "wheel-hub-options"
   root.setAttribute("aria-labelledby", "wheel-hub-title")
   root.tabIndex = -1
-  const panel = mountWheelPanel(root, { ...options, inOptions: true })
-  const typing = mountTyping(root, bridge())
+  const panel = mountWheelPanel(root, { ...options, inOptions: true, requestBindings })
+  const typing = mountTyping(root, bridge)
 
   let entry
   let anchor
@@ -47,6 +47,7 @@ export function mountControlsMenu({ icons, bridge, ...options }) {
     entry.setAttribute("aria-current", "page")
     root.scrollTop = 0
     root.focus()
+    requestBindings()
   }
 
   function sync() {
@@ -97,14 +98,19 @@ export function mountControlsMenu({ icons, bridge, ...options }) {
   sync()
   observer.observe(doc.body, { childList: true, subtree: true })
   doc.addEventListener("click", onNativeCategoryClick, true)
-  return () => {
-    observer.disconnect()
-    categoryObserver.disconnect()
-    doc.removeEventListener("click", onNativeCategoryClick, true)
-    close()
-    entry?.remove()
-    typing.dispose()
-    panel.dispose()
+  return {
+    refreshAssignments() {
+      if (main) panel.refreshAssignments()
+    },
+    dispose() {
+      observer.disconnect()
+      categoryObserver.disconnect()
+      doc.removeEventListener("click", onNativeCategoryClick, true)
+      close()
+      entry?.remove()
+      typing.dispose()
+      panel.dispose()
+    },
   }
 }
 

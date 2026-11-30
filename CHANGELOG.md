@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 0.3.3 — 30 novembre 2026
+
+- **Actions associées** affiche les affectations actives publiées par BeamNG, y compris les combinaisons. Wheel Hub demande les données à l’ouverture et via **Actualiser**.
+
 ## 0.3.2 — 30 novembre 2026
 
 - **Wheel Hub** s’affiche dans la zone de contenu des options de commandes. L’accès se fait depuis la ligne sous **Matériel**.

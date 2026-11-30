@@ -30,46 +30,100 @@ export function wheelSelectionKey(controllers, id) {
   return keys.get(id)
 }
 
-function bindingGroups(bindings) {
-  // Adaptateur conservateur pour la structure de l’événement InputBindingsChanged.
-  // L’exposition par le store Vue reste à confirmer dans BeamNG.
-  if (Array.isArray(bindings)) {
-    return new Map(bindings.filter(entry => typeof entry?.devname === "string" && Array.isArray(entry.contents?.bindings))
-      .map(entry => [entry.devname, entry.contents]))
+export function observeBeamngBindings({ events, lua }, onChange) {
+  let snapshot
+  function receive(data) {
+    snapshot = data
+    onChange()
   }
-  return new Map()
+  events.on("InputBindingsChanged", receive)
+  return {
+    get snapshot() { return snapshot },
+    async request() {
+      try {
+        await lua.extensions.core_input_bindings.notifyUI("Wheel Hub")
+      } catch (error) {
+        console.warn("[Wheel Hub] Impossible d’actualiser les affectations.", error)
+      }
+    },
+    dispose() { events.off("InputBindingsChanged", receive) },
+  }
 }
 
-export function readBeamngWheels(store, observedPacks = new Map()) {
+function bindingGroups(snapshot) {
+  const groups = new Map()
+  if (!Array.isArray(snapshot?.bindings)) return groups
+  for (const entry of snapshot.bindings) {
+    const contents = entry?.contents
+    if (typeof entry?.devname !== "string" || !contents?.bindings || typeof contents.bindings !== "object") continue
+    const bindings = Array.isArray(contents.bindings) ? contents.bindings : Object.values(contents.bindings)
+    groups.set(entry.devname, { bindings, imagePack: contents.imagePack })
+  }
+  return groups
+}
+
+function bindingParts(store, device, control) {
+  if (!control.startsWith("modifier")) return [{ devName: device, control }]
+
+  // Les combinaisons Lua encodent les modificateurs dans le nom de la commande.
+  const parts = []
+  for (const { groups: { modifier, key } } of control.matchAll(/modifier(?<modifier>\d+)[ -]+|[ -]*(?<key>.+)/gi)) {
+    if (!modifier) {
+      parts.push({ devName: device, control: key })
+      continue
+    }
+    const action = "customModifier" + modifier
+    const binding = store.findBindingForAction(action, device) ?? store.findBindingForAction(action)
+    if (!binding) return []
+    parts.push(binding)
+  }
+  return parts
+}
+
+export function readBeamngWheels(store, snapshot, observedPacks = new WeakMap(), translate = title => title) {
   const controllers = store.controllers ?? {}
-  const groups = bindingGroups(store.bindings)
-  return Object.entries(controllers).filter(([id]) => /^wheel\d+$/.test(id)).map(([id, controller]) => {
+  const groups = bindingGroups(snapshot)
+  const wheels = new Map()
+  for (const [id, controller] of Object.entries(controllers)) {
+    if (!/^wheel\d+$/.test(id)) continue
     const group = groups.get(id)
     const imagePack = group?.imagePack ?? controller?.imagePack ?? observedPacks.get(controller)
-    const bindings = []
-    const knownButtons = new Set()
-    for (const binding of group?.bindings ?? []) {
-      if (!binding || binding.isAxis || typeof binding.action !== "string") continue
-      const parts = Array.isArray(binding.multiControls) ? binding.multiControls : [binding]
-      const controls = []
-      for (const part of parts) {
-        const device = part?.devName ?? id
-        const code = buttonId(part?.control)
-        if (device === id && code !== undefined && !part?.isAxis) {
-          knownButtons.add(code)
-          controls.push({ device, id: code, label: buttonFileStem(code) })
-        } else if (device !== id && typeof part?.control === "string") {
-          controls.push({ device, id: part.control })
-        }
-      }
-      if (controls.length !== parts.length || !controls.some(control => control.device === id)) continue
-      const title = store.actions?.[binding.action]?.title
-      bindings.push({ action: typeof title === "string" ? title : binding.action, controls })
-    }
-    return {
+    wheels.set(id, {
       id, key: wheelSelectionKey(controllers, id), name: controller?.name ? `${controller.name} · ${id}` : id,
       defaultPack: isWheelP1(controller, imagePack) ? p1Pack : undefined,
-      buttons: [...knownButtons], bindings, bindingsAvailable: Boolean(group),
+      buttons: [], bindings: [], bindingsAvailable: Boolean(group),
+    })
+  }
+  for (const [device, group] of groups) {
+    for (const binding of group.bindings) {
+      if (typeof binding?.control !== "string" || typeof binding.action !== "string") continue
+      const parts = bindingParts(store, device, binding.control)
+      const controls = []
+      const targets = new Set()
+      for (const part of parts) {
+        const { devName, control } = part
+        if (part.isAxis || controllers[devName]?.controls?.[control]?.control_type === "axis") break
+        if (wheels.has(devName)) {
+          const id = buttonId(control)
+          if (id === undefined) break
+          controls.push({ device: devName, id, label: buttonFileStem(id) })
+          targets.add(devName)
+        } else {
+          controls.push({ device: devName, id: control })
+        }
+      }
+      if (controls.length !== parts.length || !targets.size) continue
+      const action = snapshot.actions?.[binding.action]
+      if (snapshot.actions && !action) continue
+      const title = typeof action?.title === "string" ? translate(action.title) : binding.action
+      for (const id of targets) {
+        const wheel = wheels.get(id)
+        for (const control of controls) {
+          if (control.device === id && !wheel.buttons.includes(control.id)) wheel.buttons.push(control.id)
+        }
+        wheel.bindings.push({ action: title, controls })
+      }
     }
-  })
+  }
+  return [...wheels.values()]
 }

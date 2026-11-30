@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
+import { observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
 import { rowsForWheel } from "../src/wheel-bindings.js"
 import { openProfileSettings, p1Pack, storageKey } from "../src/wheel-profiles.js"
 
@@ -96,17 +96,69 @@ test("la suppression ne retire que le profil personnalisé choisi et ses associa
   assert.equal(reloaded.profile(p1Pack).base, p1Pack)
 })
 
-test("la vue inverse les associations, garde les combinaisons et ignore les axes", () => {
-  const combined = { action: "reset", multiControls: [{ control: "BUTTON1" }, { devName: "keyboard0", control: "lshift" }] }
-  const [device] = readBeamngWheels({
-    controllers: { wheel0: fanatec, keyboard0: {} },
-    actions: { reset: { title: "Réinitialiser" } },
-    bindings: [{
-      devname: "wheel0", contents: { bindings: [
-        combined, combined, { action: "horn", control: "button1" },
-        { action: "extra", control: "button99" }, { action: "steer", control: "xaxis", isAxis: true },
-      ] },
-    }],
+test("la vue reçoit les affectations actives à l’ouverture ou à l’actualisation", async () => {
+  const listeners = new Map()
+  const store = { controllers: { wheel0: { ...fanatec, imagePack: undefined } } }
+  const data = { bindings: [{ devname: "wheel0", contents: { imagePack: "fanatec_generic", bindings: {} } }] }
+  const notifications = []
+  const updates = []
+  const source = observeBeamngBindings({
+    events: {
+      on: (event, handler) => listeners.set(event, handler),
+      off(event, handler) {
+        assert.equal(listeners.get(event), handler)
+        listeners.delete(event)
+      },
+    },
+    lua: { extensions: { core_input_bindings: { notifyUI(reason) {
+      notifications.push(reason)
+      listeners.get("InputBindingsChanged")(data)
+    } } } },
+  }, () => updates.push(readBeamngWheels(store, source.snapshot)[0]))
+  assert.equal(readBeamngWheels(store, source.snapshot)[0].bindingsAvailable, false)
+  await source.request()
+  assert.deepEqual(notifications, ["Wheel Hub"])
+  assert.equal(updates[0].bindingsAvailable, true)
+  assert.equal(updates[0].defaultPack, p1Pack)
+  assert.deepEqual(updates[0].bindings, [])
+
+  listeners.get("InputBindingsChanged")({
+    bindings: [{ devname: "wheel0", contents: { bindings: [{ action: "horn", control: "button1" }] } }],
+  })
+  assert.equal(updates[1].bindings[0].action, "horn")
+  source.dispose()
+  assert.equal(listeners.size, 0)
+})
+
+test("la vue inverse les associations actives, garde les combinaisons et ignore les axes", () => {
+  const combined = { action: "reset", control: "modifier1 BUTTON1" }
+  const store = {
+    controllers: {
+      wheel0: { ...fanatec, controls: { xaxis: { control_type: "axis" } } },
+      wheel1: fanatec,
+      keyboard0: {},
+    },
+    findBindingForAction(action, device) {
+      if (device) return
+      if (action === "customModifier1") return { devName: "keyboard0", control: "lshift" }
+      if (action === "customModifier2") return { devName: "wheel0", control: "button2" }
+    },
+  }
+  const data = {
+    actions: { reset: { title: "ui.reset" }, horn: {}, extra: {}, steer: {}, camera: {} },
+    bindings: [
+      { devname: "wheel0", contents: { bindings: {
+        1: combined, 2: combined, 3: { action: "horn", control: "button1" },
+        4: { action: "extra", control: "button99" }, 5: { action: "steer", control: "xaxis" },
+        6: { action: "camera", control: "modifier3 button0" },
+        7: { action: "autre_vehicule", control: "button0" },
+      } } },
+      { devname: "keyboard0", contents: { bindings: [{ action: "camera", control: "modifier2 c" }] } },
+    ],
+  }
+  const [device, otherWheel] = readBeamngWheels(store, data, undefined, key => {
+    assert.equal(key, "ui.reset")
+    return "Réinitialiser"
   })
   const settings = openProfileSettings(emptyState(), () => undefined)
   const rows = rowsForWheel(device, settings.profile(device.defaultPack))
@@ -114,11 +166,13 @@ test("la vue inverse les associations, garde les combinaisons et ignore les axes
   assert.equal(device.defaultPack, p1Pack)
   assert.equal(rows.length, 21)
   assert.deepEqual(rows.find(row => row.id === "1").actions, [
-    { action: "Réinitialiser", combination: ["VUE", "lshift"] }, { action: "horn", combination: [] },
+    { action: "Réinitialiser", combination: ["lshift", "VUE"] }, { action: "horn", combination: [] },
   ])
   assert.deepEqual(rows.find(row => row.id === "0").actions, [])
+  assert.deepEqual(rows.find(row => row.id === "2").actions, [{ action: "camera", combination: ["!", "c"] }])
   assert.deepEqual(rows.find(row => row.id === "99").actions, [{ action: "extra", combination: [] }])
-  assert.equal(readBeamngWheels({ controllers: { wheel0: fanatec }, bindings: {} })[0].bindingsAvailable, false)
+  assert.equal(otherWheel.bindingsAvailable, false)
+  assert.deepEqual(otherWheel.bindings, [])
 })
 
 test("une panne de stockage laisse le réglage accessible pour la session", () => {
