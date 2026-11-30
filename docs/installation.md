@@ -4,7 +4,7 @@ La méthode utilise un ZIP à la racine du dossier utilisateur `mods`. Sur BeamN
 
 ## Préparer l’essai
 
-1. Vérifier le dossier utilisateur et le pack avec `./scripts/diagnose.ps1`. La cible utilise `fanatec_generic` ou `fanatec_p1_v2`. Le profil actuel est déjà compatible. Pour un profil d’origine qui utilise `ps_wheel_fanatec`, l’activation via un pack compatible reste un changement de configuration à traiter séparément après sauvegarde et accord.
+1. Vérifier le dossier utilisateur et le pack avec `./scripts/diagnose.ps1`. Pour le P1 V2, l’activation automatique utilise `fanatec_generic` ou `fanatec_p1_v2`. Le CSL GT3 peut également être sélectionné manuellement avec le pack d’origine `ps_wheel_fanatec`.
 2. Fermer BeamNG. Si le prototype `fanatec_test` est présent, déplacer son `index.js` hors de `ui/ui-vue/mods` après accord de l’utilisateur et vérification de la sauvegarde locale. Les deux versions interceptent la même méthode et risquent de remapper deux fois les libellés numériques. Le script détecte le prototype installé dans Steam.
 3. Construire le ZIP avec `./scripts/build.ps1`. Pour un build de validation, activer `diagnostics` dans `src/config.js` avant de construire. Pour commencer avec l’œil seul, régler aussi `pictogramButtons: ["1"]`.
 4. Examiner la destination avec `./scripts/install.ps1 -WhatIf`, puis exécuter `./scripts/install.ps1` une fois le déploiement autorisé. La pose manuelle équivalente consiste à copier le ZIP sans l’extraire dans `<dossier utilisateur>/mods/fanatec_p1_v2_imagepack.zip`.
@@ -18,7 +18,7 @@ Les scripts lisent `installPath` et `userFolder` dans l’INI du lanceur et util
 1. Après accord, installer le ZIP de la 0.3.3 dans le dossier utilisateur. Si la 0.3.2 est installée, la sauvegarder avec `./scripts/uninstall.ps1 -Archive ./dist/fanatec_p1_v2_imagepack-0.3.2.zip`.
 2. Dans **Options → Contrôles**, ouvrir **Wheel Hub** sur la ligne sous **Matériel** et vérifier que le panneau s’affiche à droite du sous-menu. Passer dans **Générales**, puis revenir dans **Wheel Hub**. Sélectionner le P1 V2 et comparer la liste à celle de **Générales** pour un bouton affecté, un bouton libre et une combinaison. Vérifier aussi le bouton **Actualiser**.
 3. Dans **Profils → Créer**, créer un profil personnalisé à partir du modèle P1 V2. Dans **Profils → Gérer**, ouvrir la liste des icônes de l’œil et vérifier les pictogrammes affichés à côté des libellés avant de faire un choix. Dans **Profils → Affecter**, choisir ce profil pour le P1 V2 et l’appliquer. Confirmer la nouvelle icône dans une indication de commande qui utilise `BngBinding`. Refaire l’essai après reconnexion et redémarrage. Si BeamNG présente deux instances indiscernables, vérifier le choix par instance pendant la session.
-4. Pour chaque CSL GT3 ou MOZA disponible, relever le modèle, le mode du périphérique, le VID/PID, le pack visible et l’identifiant de chaque commande dans l’affichage matériel de BeamNG. Tester séparément les directions, rotatifs et palettes. Ces relevés permettront d’activer les nouveaux packs sur les contrôleurs compatibles.
+4. Pour chaque CSL GT3 ou MOZA disponible, appliquer le profil de la jante dans Wheel Hub et comparer les libellés aux entrées de **Matériel**. Relever le modèle, le mode, le VID/PID et le pack visible. Tester séparément les directions, les sélecteurs et les palettes. Les correspondances issues des sources sont détaillées dans la [documentation des boutons](button-mapping.md).
 
 ## Vérifier le rendu P1 V2
 

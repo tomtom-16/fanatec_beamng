@@ -1,6 +1,6 @@
 export function rowsForWheel(device, profile) {
   const rows = new Map(Object.entries(profile?.buttons ?? {}).map(([id, button]) =>
-    [id, { id, ...button, icon: profile.icons[id] ?? button.icon, actions: [] }]))
+    [id, { id, ...button, icon: profile.added?.[id] ? button.icon : profile.icons[id] ?? button.icon, actions: [] }]))
 
   for (const id of device.buttons ?? []) {
     if (!rows.has(id)) rows.set(id, { id, inscription: /^\d+$/.test(id) ? "Bouton " + id : id, actions: [] })

@@ -2,9 +2,30 @@ import { buttonFileStem, buttonId } from "./button-mapping.js"
 import { config } from "./config.js"
 import { p1Pack } from "./wheel-profiles.js"
 
-export function isWheelP1(controller, imagePack) {
-  return typeof controller?.vidpid === "string" && controller.vidpid.toUpperCase() === config.vidpid &&
-    config.imagePacks.includes(imagePack)
+const gt3Pack = "fanatec-csl-gt3"
+const fanatecPacks = [p1Pack, gt3Pack]
+const mozaPacks = {
+  "0005346E": ["moza-es-lite", "moza-esx"],
+  "0004346E": ["moza-es"],
+}
+
+function mozaProfiles(controllers, id) {
+  if (!/^(wheel|joystick)\d+$/.test(id)) return undefined
+  const vidpid = controllers?.[id]?.vidpid
+  return typeof vidpid === "string" ? mozaPacks[vidpid.toUpperCase()] : undefined
+}
+
+function isWheelDevice(controllers, id) {
+  return /^wheel\d+$/.test(id) || Boolean(mozaProfiles(controllers, id))
+}
+
+export function wheelPacks(controllers, id, imagePack) {
+  const vidpid = controllers?.[id]?.vidpid
+  if (/^wheel\d+$/.test(id) && typeof vidpid === "string" && vidpid.toUpperCase() === config.vidpid) {
+    if (config.imagePacks.includes(imagePack)) return fanatecPacks
+    if (imagePack === "ps_wheel_fanatec") return [gt3Pack]
+  }
+  return imagePack ? [] : mozaProfiles(controllers, id) ?? []
 }
 
 function wheelIdentity(controller) {
@@ -19,10 +40,10 @@ let sessionCount = 0
 
 export function wheelSelectionKey(controllers, id) {
   const controller = controllers?.[id]
-  if (!/^wheel\d+$/.test(id) || !controller || typeof controller !== "object") return undefined
+  if (!isWheelDevice(controllers, id) || !controller || typeof controller !== "object") return undefined
   const key = wheelIdentity(controller)
   const matches = Object.entries(controllers).filter(([name, controller]) =>
-    /^wheel\d+$/.test(name) && wheelIdentity(controller) === key)
+    isWheelDevice(controllers, name) && wheelIdentity(controller) === key)
   if (key && matches.length === 1) return key
   if (!sessionKeys.has(controller)) sessionKeys.set(controller, new Map())
   const keys = sessionKeys.get(controller)
@@ -85,12 +106,13 @@ export function readBeamngWheels(store, snapshot, observedPacks = new WeakMap(),
   const groups = bindingGroups(snapshot)
   const wheels = new Map()
   for (const [id, controller] of Object.entries(controllers)) {
-    if (!/^wheel\d+$/.test(id)) continue
+    if (!isWheelDevice(controllers, id)) continue
     const group = groups.get(id)
     const imagePack = group?.imagePack ?? controller?.imagePack ?? observedPacks.get(controller)
+    const compatible = wheelPacks(controllers, id, imagePack)
     wheels.set(id, {
       id, key: wheelSelectionKey(controllers, id), name: controller?.name ? `${controller.name} · ${id}` : id,
-      defaultPack: isWheelP1(controller, imagePack) ? p1Pack : undefined,
+      compatible, defaultPack: compatible.includes(p1Pack) ? p1Pack : undefined,
       buttons: [], bindings: [], bindingsAvailable: Boolean(group),
     })
   }

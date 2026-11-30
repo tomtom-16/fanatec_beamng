@@ -183,13 +183,8 @@ export function mountWheelPanel(root, {
   let language = settings.language()
   onLanguageChange?.(language)
 
-  function profileName(profile, t) {
-    return profile.name + (profile.provisional ? " · " + t.provisional : "")
-  }
-
   function isCompatible(device, profile) {
-    return simulated ? device.compatible.includes(profile.base)
-      : !profile.provisional && profile.base === device.defaultPack
+    return device.compatible.includes(profile.base)
   }
 
   function tableFor(rows, profile, t, lastColumn, fillRow) {
@@ -212,8 +207,7 @@ export function mountWheelPanel(root, {
       const caption = element("th", inscription)
       caption.scope = "row"
       const identifier = element("td", undefined, "mv-button-id")
-      const provisional = profile?.provisional && !added && Object.hasOwn(profile.buttons, row.id)
-      identifier.append(element("code", provisional ? "—" : buttonFileStem(row.id)))
+      identifier.append(element("code", buttonId(row.id) === undefined ? "—" : buttonFileStem(row.id)))
       const artwork = element("td", undefined, "mv-artwork")
       if (row.icon) {
         const image = element("img", undefined, "mv-icon")
@@ -273,7 +267,7 @@ export function mountWheelPanel(root, {
     const automaticLabel = automatic ? t.automatic + " · " + automatic.name : t.automaticProfile
     const assignmentSelect = select(t.profile, [["", automaticLabel], ...settings.ids().map(id => {
       const item = settings.profile(id)
-      return [id, profileName(item, t), !compatible(item)]
+      return [id, item.name, !compatible(item)]
     })], profileId, value => {
       selected = value
       message = []
@@ -294,7 +288,6 @@ export function mountWheelPanel(root, {
     if (device.key?.startsWith("session-")) notes.push(t.sessionWheel)
     if (!device.bindingsAvailable) notes.push(t.missingBindings)
     else if (!usable) notes.push(t.limitedBindings)
-    if (usable && profile.provisional) notes.push(t.verifyMapping)
     note.textContent = notes.join(" ")
     const displayedDevice = { ...device, ...device.byPack?.[profile?.base] }
     const rowProfile = usable ? profile : undefined
@@ -350,7 +343,7 @@ export function mountWheelPanel(root, {
   function renderCreation(t) {
     const form = element("form", undefined, "mv-profile-form")
     const base = select(t.template, [["", t.chooseTemplate, true], ...settings.baseIds().map(id =>
-      [id, profileName(settings.profile(id), t)])], creation.base, value => { creation.base = value })
+      [id, settings.profile(id).name])], creation.base, value => { creation.base = value })
     const { label, input } = textField(t.profileName, creation.name, value => { creation.name = value })
     input.maxLength = 48
     const submit = element("button", t.create, "mv-primary")
@@ -463,7 +456,7 @@ export function mountWheelPanel(root, {
     const isCustom = settings.customIds().includes(editorProfileId)
     const base = settings.profile(profile.base)
     const profileSelect = select(t.profile, settings.ids().map(id =>
-      [id, profileName(settings.profile(id), t)]), editorProfileId, value => {
+      [id, settings.profile(id).name]), editorProfileId, value => {
       editorProfileId = value
       pendingAction = undefined
       clearDraft()
@@ -514,9 +507,7 @@ export function mountWheelPanel(root, {
       }, "mv-danger"))
       focused.cancelAction = cancel
     }
-    const notes = [isCustom ? t.basedOn(base.name) : t.readOnlyProfile]
-    if (profile.provisional) notes.push(t.verifyMapping)
-    note.textContent = notes.join(" ")
+    note.textContent = isCustom ? t.basedOn(base.name) : t.readOnlyProfile
 
     const rows = rowsForWheel({ bindings: [] }, { ...profile, icons: draft ?? profile.icons })
     if (!isCustom) {

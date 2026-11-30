@@ -4,7 +4,7 @@ Le mod affiche les pictogrammes du Fanatec P1 V2 dans les indications de command
 
 Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de la 0.2.1 et de ses 19 SVG depuis le ZIP utilisateur. La présentation agrandie a été validée en jeu par l’utilisateur.
 
-**Wheel Hub** affiche les actions par bouton et permet de choisir et de personnaliser les profils d’icônes en français et en anglais. Dans **Options → Contrôles**, la ligne **Wheel Hub**, juste sous **Matériel**, ouvre le panneau dans la page des options. Le sélecteur de pictogrammes affiche chaque icône à côté de son libellé. L’aperçu interactif utilise des contrôleurs simulés. Les packs CSL GT3, MOZA ES Lite, ES et ESX attendent leurs relevés d’identifiants en jeu.
+**Wheel Hub** affiche les actions par bouton et permet de choisir et de personnaliser les profils d’icônes en français et en anglais. Dans **Options → Contrôles**, la ligne **Wheel Hub**, juste sous **Matériel**, ouvre le panneau dans la page des options. Le sélecteur de pictogrammes affiche chaque icône à côté de son libellé. L’aperçu interactif utilise des contrôleurs simulés. Les packs CSL GT3, MOZA ES Lite, ES et ESX peuvent être sélectionnés sur les bases compatibles. Leurs correspondances issues des sources sont détaillées dans la [documentation des boutons](docs/button-mapping.md).
 
 - [Aperçu Wheel Hub hors ligne](preview/index.html)
 

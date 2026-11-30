@@ -7,7 +7,7 @@ import { observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "./be
 import { mountControlsMenu } from "./beamng-wheel-ui.js"
 import { mountPictograms, pictogramUrl } from "./pictograms.js"
 import { attachViewerHook } from "./viewer-hook.js"
-import { openProfileSettings, p1Pack } from "./wheel-profiles.js"
+import { openProfileSettings } from "./wheel-profiles.js"
 
 let detach
 
@@ -19,10 +19,12 @@ export function onLoad() {
   const observedPacks = new WeakMap()
   const stopHook = attachViewerHook(store, {
     createPictograms: () => mountPictograms(shallowReactive(new Set())),
-    profileButton(device, id, pack) {
-      observedPacks.set(store.controllers[device], pack)
-      const profileId = settings.selected(wheelSelectionKey(store.controllers, device))
-      return settings.button(profileId, id, p1Pack)
+    selectedPack(device, imagePack) {
+      if (imagePack) observedPacks.set(store.controllers[device], imagePack)
+      return settings.base(settings.selected(wheelSelectionKey(store.controllers, device)))
+    },
+    profileButton(device, id, _imagePack, pack) {
+      return settings.button(settings.selected(wheelSelectionKey(store.controllers, device)), id, pack)
     },
   })
   const bridge = useBridge()

@@ -254,6 +254,82 @@ test("la création exige un modèle de base et la modification conserve le même
   assert.deepEqual(settings.customIds(), [id])
   assert.equal(settings.profile(id).base, "moza-es")
   assert.equal(settings.profile(id).name, "Circuit")
-  assert.deepEqual(settings.profile(id).icons, { n: "pack-cam" })
+  assert.deepEqual(settings.profile(id).icons, { 18: "pack-cam" })
   assert.deepEqual(settings.profile("moza-es").icons, {})
+})
+
+test("les packs choisis relient les boutons aux actions et au rendu natif de la base", () => {
+  const settings = openProfileSettings(emptyState(), () => undefined)
+  const controllers = {
+    wheel0: fanatec,
+    wheel1: { ...fanatec, name: "CSL DD", imagePack: "ps_wheel_fanatec" },
+    joystick0: { name: "MOZA R3", vidpid: "0005346e" },
+    wheel2: { name: "MOZA R5", vidpid: "0004346e" },
+    xinput0: { name: "MOZA R3", vidpid: "0005346e" },
+    joystick1: { name: "Pédales MOZA", vidpid: "0003346e" },
+  }
+  const store = { controllers, makeViewerObj: value => value }
+  const profileFor = device => settings.selected(wheelSelectionKey(controllers, device))
+  const stop = attachViewerHook(store, {
+    selectedPack: device => settings.base(profileFor(device)),
+    profileButton: (device, id, _imagePack, pack) => settings.button(profileFor(device), id, pack),
+    createPictograms: () => ({ classFor: (_id, icon) => icon, dispose() {} }),
+  })
+  const snapshot = { bindings: [
+    { devname: "joystick0", contents: { bindings: [{ action: "Klaxon", control: "button22" }] } },
+  ] }
+  const devices = readBeamngWheels(store, snapshot)
+  assert.deepEqual(devices.map(device => device.id), ["wheel0", "wheel1", "joystick0", "wheel2"])
+  const r3 = devices.find(device => device.id === "joystick0")
+  assert.deepEqual(r3.compatible, ["moza-es-lite", "moza-esx"])
+  assert.equal(r3.defaultPack, undefined)
+  const r3Input = { devName: r3.id, control: "22" }
+  assert.equal(store.makeViewerObj(r3Input), r3Input)
+  settings.select(r3.key, "moza-esx")
+  const radio = rowsForWheel(r3, settings.profile(profileFor(r3.id))).find(row => row.id === "22")
+  assert.equal(radio.label, "RADIO")
+  assert.deepEqual(radio.actions, [{ action: "Klaxon", combination: [] }])
+  assert.deepEqual(store.makeViewerObj(r3Input).controlSegments, [{ value: "RADIO", class: "pack-radio" }])
+  settings.select(r3.key, "moza-es-lite")
+  assert.equal(store.makeViewerObj({ ...r3Input, control: "button18" }).ownLabel, "N")
+  settings.select(r3.key, "moza-es")
+  assert.equal(store.makeViewerObj(r3Input), r3Input)
+  const r5 = devices.find(device => device.id === "wheel2")
+  settings.select(r5.key, "moza-es")
+  assert.equal(store.makeViewerObj({ devName: r5.id, control: "button35" }).ownLabel, "START")
+
+  for (const id of ["wheel0", "wheel1"]) {
+    const controller = controllers[id]
+    settings.select(wheelSelectionKey(controllers, id), "fanatec-csl-gt3")
+    const input = { devName: id, control: "button1", imagePack: controller.imagePack, action: "Klaxon" }
+    assert.equal(store.makeViewerObj(input).ownLabel, "A")
+    assert.equal(store.makeViewerObj(input).action, "Klaxon")
+    const rotary = { ...input, control: "button36" }
+    const p1Only = { ...input, control: "button27" }
+    assert.equal(store.makeViewerObj(rotary), rotary)
+    assert.equal(store.makeViewerObj(p1Only), p1Only)
+  }
+  settings.select(wheelSelectionKey(controllers, "wheel0"), "")
+  assert.equal(store.makeViewerObj({ devName: "wheel0", imagePack: fanatec.imagePack, control: "1" }).ownLabel, "VUE")
+  for (const input of [{ ...r3Input, control: "upov" }, { ...r3Input, isAxis: true },
+    { ...r3Input, devName: "xinput0" }, { ...r3Input, imagePack: "xbox" }]) {
+    assert.equal(store.makeViewerObj(input), input)
+  }
+  stop()
+})
+
+test("la numérotation préserve les icônes historiques et les boutons ajoutés au même indice", () => {
+  const id = "custom-moza"
+  const saved = JSON.stringify({ custom: { [id]: {
+    base: "moza-es", name: "Circuit", icons: { n: "pack-cam", upov: "pack-r" },
+    added: { 18: { label: "Phares" } },
+  } } })
+  const settings = openProfileSettings(emptyState(), () => ({ getItem: () => saved, setItem() {} }))
+  const profile = settings.profile(id)
+  assert.deepEqual(profile.icons, { 18: "pack-cam", "physical-upov": "pack-r" })
+  assert.equal(profile.buttons[18].label, "Phares")
+  assert.equal(rowsForWheel({ bindings: [] }, profile).find(row => row.id === "18").icon, undefined)
+  assert.equal(settings.saveButton(id, "18", "Feux", "", true), true)
+  assert.equal(settings.removeButton(id, "18"), true)
+  assert.equal(settings.button(id, "18", "moza-es").icon, "pack-cam")
 })

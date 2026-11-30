@@ -48,6 +48,7 @@ const mozaPc = {
 }
 const mozaEsx = {
   lt: ["LT"], lb: ["LB"], rt: ["RT"], rb: ["RB"], ...letters,
+  n: ["N"], p: ["P"], home: ["HOME"],
   lsb: ["LSB"], rsb: ["RSB"], radio: ["RADIO"], xbox: ["Xbox", "XBOX", "pack-xbox"],
   view: ["Affichage", "VIEW", "pack-view"], menu: ["MENU"], share: ["Partager", "SHARE", "pack-share"],
   s1: ["S1"], s2: ["S2"], ...directions, ...paddles,
@@ -67,22 +68,40 @@ const cslGt3 = {
   tuning: ["Menu de réglages Fanatec", "CLÉ", "button27"], ...paddles,
 }
 
-function packButtons(entries) {
-  return Object.fromEntries(Object.entries(entries).map(([id, [inscription, label = inscription, icon = `pack-${id}`]]) =>
-    [id, { inscription, label, icon }]))
+function mappedPack(name, entries, pcNumbers) {
+  const buttons = {}
+  const aliases = {}
+  for (const [key, [inscription, label = inscription, icon = `pack-${key}`]] of Object.entries(entries)) {
+    const number = pcNumbers[key]
+    const id = number === undefined ? (buttonId(key) ? `physical-${key}` : key) : String(number - 1)
+    buttons[id] = { inscription, label, icon }
+    if (id !== key) aliases[key] = id
+  }
+  return { name, buttons, aliases }
 }
 
-// Les clés des nouveaux packs désignent des commandes physiques. Les identifiants
-// numériques BeamNG seront ajoutés après relevé sur le matériel.
+// Numéros PC des constructeurs. BeamNG indexe les boutons à partir de zéro.
+const mozaCommonNumbers = { a: 1, b: 2, y: 3, x: 4, "shift-down": 13, "shift-up": 14, radio: 23, home: 25 }
+const mozaPcNumbers = {
+  ...mozaCommonNumbers, n: 19, wip: 20, fl: 21, cam: 22, s1: 24,
+  p: 32, box: 33, pl: 34, r: 35, start: 36, s2: 37, menu: 38,
+}
+
 export const packs = {
   "fanatec-p1-v2": {
     name: "Fanatec P1 V2",
     buttons: Object.fromEntries(Object.entries(buttons).map(([id, row]) => [id, { ...row, icon: buttonFileStem(id) }])),
   },
-  "fanatec-csl-gt3": { name: "Fanatec CSL Steering Wheel GT3", provisional: true, buttons: packButtons(cslGt3) },
-  "moza-es-lite": { name: "MOZA ES Lite · R3 PC", provisional: true, buttons: packButtons(mozaPc) },
-  "moza-es": { name: "MOZA ES · R5", provisional: true, buttons: packButtons(mozaPc) },
-  "moza-esx": { name: "MOZA ESX · R3 Xbox", provisional: true, buttons: packButtons(mozaEsx) },
+  "fanatec-csl-gt3": mappedPack("Fanatec CSL Steering Wheel GT3", cslGt3, {
+    x: 1, a: 2, b: 3, y: 4, "shift-up": 5, "shift-down": 6,
+    n: 9, p: 10, menu: 11, view: 12, guide: 25,
+  }),
+  "moza-es-lite": mappedPack("MOZA ES Lite · R3 PC", mozaPc, mozaPcNumbers),
+  "moza-es": mappedPack("MOZA ES · R5", mozaPc, mozaPcNumbers),
+  "moza-esx": mappedPack("MOZA ESX · R3 Xbox", mozaEsx, {
+    ...mozaCommonNumbers, s1: 19, lt: 20, n: 21, lsb: 22, view: 24,
+    s2: 32, rt: 33, p: 34, rsb: 35, xbox: 36, menu: 37, share: 38,
+  }),
 }
 
 export const iconCatalog = Object.fromEntries(Object.values(packs).flatMap(pack =>

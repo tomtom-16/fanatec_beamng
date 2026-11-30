@@ -4,7 +4,7 @@ import { customize } from "./customize.js"
 const hookOwner = Symbol.for("fanatec-p1-v2-imagepack.makeViewerObj")
 const prefix = "[Fanatec P1 V2 FR]"
 
-export function attachViewerHook(store, { diagnostics = config.diagnostics, createPictograms, iconOverride, profileButton } = {}) {
+export function attachViewerHook(store, { diagnostics = config.diagnostics, createPictograms, iconOverride, profileButton, selectedPack } = {}) {
   const original = store?.makeViewerObj
   if (typeof original !== "function") {
     console.warn(`${prefix} Service makeViewerObj indisponible.`)
@@ -24,7 +24,7 @@ export function attachViewerHook(store, { diagnostics = config.diagnostics, crea
 
   function patched(...args) {
     const viewer = original.apply(this, args)
-    return active ? customize(viewer, store.controllers, onLabel, pictograms?.classFor, iconOverride, profileButton) : viewer
+    return active ? customize(viewer, store.controllers, onLabel, pictograms?.classFor, iconOverride, profileButton, selectedPack) : viewer
   }
   store.makeViewerObj = patched
   store[hookOwner] = patched

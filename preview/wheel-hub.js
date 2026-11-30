@@ -38,10 +38,9 @@ function devicesFor(language) {
         "fanatec-csl-gt3": {
           buttons: [],
           bindings: [
-            assignment(camera, input("wheel0", "view")),
-            assignment(up, input("wheel0", "shift-up")),
-            assignment(down, input("wheel0", "shift-down")),
-            assignment(recenter, input("wheel0", "funky-click"), input("wheel0", "upov")),
+            assignment(camera, input("wheel0", "11")),
+            assignment(up, input("wheel0", "4")),
+            assignment(down, input("wheel0", "5")),
           ],
         },
       },
@@ -51,9 +50,9 @@ function devicesFor(language) {
       compatible: ["moza-es-lite", "moza-es", "moza-esx"],
       bindingsAvailable: true,
       bindings: [
-        assignment(up, input("wheel1", "shift-up")),
-        assignment(down, input("wheel1", "shift-down")),
-        assignment(menu, input("wheel1", "menu")),
+        assignment(up, input("wheel1", "13")),
+        assignment(down, input("wheel1", "12")),
+        assignment(menu, input("wheel1", "37")),
         assignment(left, input("wheel1", "lpov")),
         assignment(right, input("wheel1", "rpov")),
       ],

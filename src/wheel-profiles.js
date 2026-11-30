@@ -17,7 +17,7 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
         icons: validIcons(profile.base, profile.icons),
         added: Object.fromEntries(Object.entries(profile.added ?? {}).flatMap(([key, button]) => {
           const id = buttonId(key)
-          const entry = validButton(profile.base, id, button?.label, button?.icon)
+          const entry = validButton(id, button?.label, button?.icon)
           return entry ? [[id, entry]] : []
         })),
       }
@@ -55,6 +55,7 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
       const { base, name, icons, added } = state.custom[id]
       return { ...packs[base], base, name, icons, added, buttons: { ...packs[base].buttons, ...added } }
     },
+    base: id => Object.hasOwn(packs, id) ? id : state.custom[id]?.base,
     button(id, control, base) {
       if (!Object.hasOwn(state.custom, id)) return undefined
       const profile = state.custom[id]
@@ -91,7 +92,8 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
       if (!Object.hasOwn(state.custom, id)) return undefined
       const profile = state.custom[id]
       const key = buttonId(control)
-      const entry = validButton(profile.base, key, label, icon)
+      if (!editing && Object.hasOwn(packs[profile.base].buttons, key)) return undefined
+      const entry = validButton(key, label, icon)
       if (!entry || Object.hasOwn(profile.added, key) !== editing) return undefined
       state.custom = { ...state.custom, [id]: { ...profile, added: { ...profile.added, [key]: entry } } }
       return persist()
@@ -116,15 +118,16 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
   }
 }
 
-function validButton(base, id, label, icon) {
-  if (id === undefined || Object.hasOwn(packs[base].buttons, id) || typeof label !== "string") return undefined
+function validButton(id, label, icon) {
+  if (id === undefined || typeof label !== "string") return undefined
   const name = label.trim().slice(0, 48)
   if (!name) return undefined
   return { inscription: name, label: name, icon: Object.hasOwn(iconCatalog, icon) ? icon : undefined }
 }
 
 function validIcons(base, icons) {
-  const buttons = packs[base].buttons
-  return Object.fromEntries(Object.entries(icons ?? {}).filter(([id, icon]) =>
+  const { buttons, aliases } = packs[base]
+  const entries = Object.entries(icons ?? {}).map(([id, icon]) => [aliases?.[id] ?? id, icon])
+  return Object.fromEntries(entries.filter(([id, icon]) =>
     Object.hasOwn(buttons, id) && Object.hasOwn(iconCatalog, icon) && icon !== buttons[id].icon))
 }

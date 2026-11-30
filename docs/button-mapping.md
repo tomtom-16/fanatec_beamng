@@ -8,10 +8,12 @@ Les boutons acceptent `button9`, `"9"` et `9`. Les directions du joystick utilis
 
 `button27` est la clé plate du menu de réglages Fanatec, d’après le relevé de l’utilisateur dans BeamNG.
 
-## Packs en préparation
+## Packs CSL GT3 et MOZA
 
-Les nouveaux packs apparaissent dans **Wheel Hub** en sélectionnant la base Fanatec ou MOZA de l’aperçu. Leurs clés désignent des commandes physiques. On ajoutera les identifiants BeamNG après relevé des boutons. Pour le CSL GT3, les deux grands sélecteurs rotatifs ont chacun un pictogramme. Le relevé devra tenir compte du mode encodeur ou multiposition.
+Les correspondances de ces quatre packs ont été déduites hors jeu. Elles n’ont pas été contrôlées dans BeamNG avec les jantes concernées. Le P1 V2 a fait l’objet d’un relevé en jeu par l’utilisateur.
 
-- **Fanatec CSL Steering Wheel GT3**. Les inscriptions et dispositions de départ suivent le modèle CSL GT3 avec les capuchons d’origine. [Guide Fanatec](https://www.fanatec.com/eu/en/explorer/products/steering-wheel/csl-sw-gt3-s/)
-- **MOZA ES Lite et ES**. L’aperçu utilise le même jeu de pictogrammes PC pour le R3 et le R5. Les inscriptions et entrées seront à confirmer pour chaque combinaison de base et de jante. [MOZA R3 PC](https://mozaracing.com/pages/r3-racing-wheel-and-pedals-for-pc) · [Manuel MOZA R5](https://image.gudsen.com/mozaracing/Wheel%20Bases/R5/R5%20User%20Manual.pdf)
-- **MOZA ESX**. Le pack reprend les inscriptions et commandes de la variante Xbox, pour un essai dans BeamNG sur PC. [Manuel MOZA R3](https://image.gudsen.com/mozaracing/Manuals-EN/Base/R3-Bundle-Manual-Eng.pdf)
+Dans **Wheel Hub → Profils → Affecter**, sélectionner la base, choisir la jante, puis cliquer sur **Appliquer**. La base identifie les modèles compatibles. Le choix de la jante est manuel. BeamNG conserve son affichage d’origine pour les entrées sans correspondance.
+
+- **Fanatec CSL Steering Wheel GT3**. Sur la base `00200EB7`, le pack est proposé avec `fanatec_generic`, `fanatec_p1_v2` ou `ps_wheel_fanatec`. Le tableau PC du constructeur est converti en indices BeamNG en soustrayant 1, comme pour les palettes du P1 V2 et du profil Fanatec d’usine. Le FunkySwitch, les bascules, les sélecteurs rotatifs et le bouton de réglages restent à contrôler. [Guide Fanatec](https://www.fanatec.com/eu/en/explorer/products/steering-wheel/csl-sw-gt3-s/)
+- **MOZA ES Lite · R3 PC** et **MOZA ES · R5**. Le relevé ES Lite reprend la numérotation du schéma ES. Les profils d’usine R3 (`0005346E`) et R5 (`0004346E`) associent les palettes aux entrées `button12` et `button13`, soit 1 de moins que les numéros 13 et 14 du constructeur. BeamNG précise que le profil R5 a été configuré avec une jante CS V2. La croix reste à contrôler dans ses différents modes. [Guide de numérotation MOZA](https://support.mozaracing.com/en/support/solutions/articles/70000679639-button-numbering-guide) · [Relevé ES Lite](https://www.reddit.com/r/moza/comments/1y8ehgo/es_lite_steering_wheel_buttons_vs_number_made/) · [Compatibilité BeamNG](https://docs.beamng.com/support/hardware/)
+- **MOZA ESX · R3 Xbox**. Le pack cible la base R3 en mode PC DirectInput et utilise le schéma ESX avec les inscriptions de la jante. La croix et les commandes LB/RB restent à contrôler. Les entrées XInput conservent l’affichage du jeu. [Guide de numérotation MOZA](https://support.mozaracing.com/en/support/solutions/articles/70000679639-button-numbering-guide) · [MOZA ESX](https://mozaracing.com/products/esx-steering-wheel)
