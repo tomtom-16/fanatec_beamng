@@ -1,12 +1,48 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
+import { listenForWheelButton, observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
+import { buttons, p1Layout } from "../src/button-mapping.js"
 import { attachViewerHook } from "../src/viewer-hook.js"
 import { rowsForWheel } from "../src/wheel-bindings.js"
 import { openProfileSettings, p1Pack, storageKey } from "../src/wheel-profiles.js"
 
 const emptyState = () => ({ custom: {}, selected: {} })
 const fanatec = { vidpid: "00200eb7", name: "Fanatec", imagePack: "fanatec_generic" }
+
+test("l’identification accepte les boutons libres et directions du volant choisi et nettoie son écoute", () => {
+  const handlers = new Map()
+  const events = {
+    on: (name, handler) => handlers.set(name, handler),
+    off: (name, handler) => {
+      assert.equal(handlers.get(name), handler)
+      handlers.delete(name)
+    },
+  }
+  const commands = []
+  const presses = []
+  const stop = listenForWheelButton(events, command => commands.push(command), "wheel1", id => presses.push(id))
+  const receive = handlers.get("RawInputChanged")
+  const press = { devName: "wheel1", control: "button30", controlType: "button", value: 1 }
+  receive({ ...press, devName: "wheel0" })
+  receive({ ...press, devName: "keyboard0" })
+  receive({ ...press, control: "xaxis", controlType: "axis" })
+  receive({ ...press, controlType: "axis" })
+  receive({ ...press, value: 0 })
+  receive({ ...press, value: NaN })
+  receive(press)
+  receive({ ...press, control: "upov", controlType: "pov" })
+  assert.deepEqual(presses, ["30", "upov"])
+  stop()
+  assert.equal(handlers.size, 0)
+  assert.match(commands[0], /setForwardRawEvents\(true\)/)
+  assert.match(commands[1], /setForwardRawEvents\(false\)/)
+  assert.throws(() => listenForWheelButton(events, () => { throw new Error("Pont indisponible") }, "wheel1", () => {}))
+  assert.equal(handlers.size, 0)
+})
+
+test("le schéma P1 V2 place chacun des vingt boutons du catalogue", () => {
+  assert.deepEqual(Object.keys(p1Layout).sort(), Object.keys(buttons).sort())
+})
 
 test("les boutons ajoutés sont propres au profil et rejoignent leurs affectations existantes", () => {
   const data = new Map()

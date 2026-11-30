@@ -1,5 +1,6 @@
 import { wheelHubName } from "./wheel-language.js"
 import { mountWheelPanel } from "./wheel-panel.js"
+import { listenForWheelButton } from "./beamng-wheel-data.js"
 
 export function mountControlsMenu({ icons, bridge, requestBindings, ...options }) {
   const doc = globalThis.document
@@ -10,7 +11,11 @@ export function mountControlsMenu({ icons, bridge, requestBindings, ...options }
   root.id = "wheel-hub-options"
   root.setAttribute("aria-labelledby", "wheel-hub-title")
   root.tabIndex = -1
-  const panel = mountWheelPanel(root, { ...options, inOptions: true, requestBindings })
+  const api = globalThis.bngApi
+  const listenForButton = typeof api?.engineLua === "function"
+    ? (device, onPress) => listenForWheelButton(bridge.events, api.engineLua.bind(api), device, onPress)
+    : undefined
+  const panel = mountWheelPanel(root, { ...options, inOptions: true, requestBindings, listenForButton })
   const typing = mountTyping(root, bridge)
 
   let entry
@@ -24,6 +29,7 @@ export function mountControlsMenu({ icons, bridge, requestBindings, ...options }
 
   function close() {
     if (!main) return
+    panel.stopIdentification()
     if (root.contains(doc.activeElement)) doc.activeElement.blur()
     typing.stop()
     root.remove()

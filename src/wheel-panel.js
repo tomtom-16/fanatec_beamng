@@ -1,6 +1,7 @@
-import { buttonFileStem, buttonId, displayInscription, iconCatalog } from "./button-mapping.js"
+import { buttonFileStem, buttonId, displayInscription, iconCatalog, p1Layout } from "./button-mapping.js"
 import { rowsForWheel } from "./wheel-bindings.js"
 import { wheelHubName, wheelText } from "./wheel-language.js"
+import { p1Pack } from "./wheel-profiles.js"
 
 const stylesheet = `
 .wheel-hub { color-scheme: dark; color: #edf1f5; background: #131920; font: 15px/1.5 system-ui, sans-serif; text-align: left; }
@@ -62,6 +63,40 @@ const stylesheet = `
 .wheel-hub .mv-edit-column { width: 1%; text-align: center; white-space: nowrap; }
 .wheel-hub .mv-artwork, .wheel-hub .mv-label { width: 1%; text-align: center; white-space: nowrap; }
 .wheel-hub .mv-row-editing { background: #1e2a35; }
+.wheel-hub .mv-row-selected { background: #284354; }
+.wheel-hub .mv-row-selected > :first-child { box-shadow: inset 3px 0 #ace4fa; }
+.wheel-hub .mv-identify { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin: .85rem 0; }
+.wheel-hub .mv-identify p { margin: 0; }
+.wheel-hub .mv-wheel-tools { display: flex; flex-wrap: wrap; align-items: start; gap: .9rem; }
+.wheel-hub .mv-wheel-map, .wheel-hub .mv-button-detail {
+  margin: 0; padding: .8rem; border: 1px solid #394652; border-radius: 8px; background: #18212a;
+}
+.wheel-hub .mv-wheel-map { flex: 1 1 28rem; max-width: 35rem; min-width: 0; width: 100%; }
+.wheel-hub .mv-wheel-map figcaption, .wheel-hub .mv-button-detail h2 { font-size: 1rem; font-weight: 700; margin: 0; }
+.wheel-hub .mv-wheel-diagram { position: relative; aspect-ratio: 1.14; container-type: inline-size; }
+.wheel-hub .mv-wheel-rim, .wheel-hub .mv-wheel-spokes, .wheel-hub .mv-wheel-stripe { position: absolute; pointer-events: none; }
+.wheel-hub .mv-wheel-rim {
+  inset: 3% 7%; border-radius: 50%; border: clamp(8px, 4.5cqw, 24px) solid #334351;
+  box-shadow: inset 0 0 0 2px #151e26, 0 0 0 1px #526374;
+}
+.wheel-hub .mv-wheel-spokes {
+  inset: 0; background: linear-gradient(160deg, #465666, #293846 55%, #202c37);
+  clip-path: polygon(10% 40%, 39% 37%, 44% 34%, 56% 34%, 61% 37%, 90% 40%,
+    90% 70%, 63% 70%, 57% 77%, 55% 93%, 45% 93%, 43% 77%, 37% 70%, 10% 70%);
+}
+.wheel-hub .mv-wheel-stripe { left: 48.5%; top: 3%; width: 3%; height: 5%; border-radius: 2px; background: #52a5e0; }
+.wheel-hub .mv-wheel-point {
+  position: absolute; display: grid; place-items: center; width: 6%; aspect-ratio: 1;
+  min-height: 0; padding: 0; transform: translate(-50%, -50%);
+  border-radius: 50%; background: #18242e; gap: 0;
+  font: 650 clamp(8px, 2.45cqw, 14px)/1 system-ui, sans-serif;
+}
+.wheel-hub .mv-wheel-paddle { width: 9%; aspect-ratio: 1.35; border-radius: 6px; background: #435465; }
+.wheel-hub .mv-wheel-point img { width: 78%; height: auto; }
+.wheel-hub .mv-wheel-point[aria-pressed="true"] { border-color: #b6eaff; background: #26607c; box-shadow: 0 0 0 2px #9ddcf6; }
+.wheel-hub .mv-button-detail { flex: 1 1 12rem; min-width: 0; }
+.wheel-hub .mv-button-detail p { overflow-wrap: anywhere; }
+.wheel-hub .mv-button-detail button { margin-top: .65rem; }
 .wheel-hub .mv-icon-changed { display: block; margin-top: .2rem; color: #ace4fa; font-size: .85em; }
 .wheel-hub .mv-edit-actions { display: flex; align-items: center; justify-content: end; gap: .4rem; }
 .wheel-hub .mv-edit, .wheel-hub .mv-remove-button { height: 2rem; min-height: 2rem; }
@@ -81,6 +116,7 @@ const stylesheet = `
 
 export function mountWheelPanel(root, {
   getDevices, settings, iconUrl, simulated = false, inOptions = false, onLanguageChange, requestBindings,
+  listenForButton, simulateButton,
 }) {
   const doc = root.ownerDocument
   function element(tag, text, className) {
@@ -172,7 +208,8 @@ export function mountWheelPanel(root, {
   let deviceId
   let deviceKey
   let selected
-  let refreshButton
+  let identification
+  let inspectedId
   let editorProfileId = settings.ids()[0]
   let editId
   let draft
@@ -185,6 +222,54 @@ export function mountWheelPanel(root, {
 
   function isCompatible(device, profile) {
     return device.compatible.includes(profile.base)
+  }
+
+  function stopIdentification() {
+    if (!identification) return
+    const { timer, stop } = identification
+    identification = undefined
+    clearTimeout(timer)
+    stop?.()
+  }
+
+  function inspectButton(id, focus, received = false) {
+    stopIdentification()
+    inspectedId = id
+    message = received ? ["identified"] : []
+    render(focus)
+  }
+
+  function identifyButton(device) {
+    if (identification) {
+      stopIdentification()
+      message = []
+      render("identify")
+      return
+    }
+
+    const capture = { device: device.id }
+    identification = capture
+    inspectedId = undefined
+    message = ["identifyWaiting"]
+    try {
+      const stop = listenForButton(device.id, id => {
+        if (identification === capture) inspectButton(id, "identify", true)
+      })
+      if (identification !== capture) {
+        stop()
+        return
+      }
+      capture.stop = stop
+      capture.timer = setTimeout(() => {
+        stopIdentification()
+        message = ["identifyTimeout"]
+        render("identify")
+      }, 15000)
+    } catch {
+      stopIdentification()
+      message = ["identifyUnavailable"]
+    }
+    render("identify")
   }
 
   function tableFor(rows, profile, t, lastColumn, fillRow) {
@@ -234,6 +319,10 @@ export function mountWheelPanel(root, {
     const devices = getDevices(language)
     const device = devices.find(item => item.id === deviceId) ?? devices[0]
     if (deviceId !== device?.id || deviceKey !== device?.key) {
+      stopIdentification()
+      inspectedId = undefined
+      message = []
+      status.textContent = ""
       deviceId = device?.id
       deviceKey = device?.key
       selected = undefined
@@ -242,7 +331,6 @@ export function mountWheelPanel(root, {
       if (requestBindings) requestBindings()
       else render("refresh")
     })
-    refreshButton = refresh
     focused.refresh = refresh
     if (!device) {
       note.textContent = t.noWheel
@@ -258,7 +346,11 @@ export function mountWheelPanel(root, {
     const usable = profile && compatible(profile)
 
     const deviceSelect = select(t.controller, devices.map(item => [item.id, item.name]), deviceId, value => {
-      deviceId = value
+      stopIdentification()
+      inspectedId = undefined
+      const next = devices.find(item => item.id === value)
+      deviceId = next.id
+      deviceKey = next.key
       selected = undefined
       message = []
       render("device")
@@ -269,6 +361,8 @@ export function mountWheelPanel(root, {
       const item = settings.profile(id)
       return [id, item.name, !compatible(item)]
     })], profileId, value => {
+      stopIdentification()
+      inspectedId = undefined
       selected = value
       message = []
       render("assignment")
@@ -291,24 +385,127 @@ export function mountWheelPanel(root, {
     note.textContent = notes.join(" ")
     const displayedDevice = { ...device, ...device.byPack?.[profile?.base] }
     const rowProfile = usable ? profile : undefined
+    if (inspectedId !== undefined) displayedDevice.buttons = [...(displayedDevice.buttons ?? []), inspectedId]
     const rows = rowsForWheel(displayedDevice, rowProfile)
+    if (device.compatible.length) {
+      const identify = element("div", undefined, "mv-identify")
+      const trigger = button(identification ? t.identifyCancel : t.identify, () => identifyButton(device))
+      trigger.disabled = !listenForButton
+      identify.append(trigger)
+      if (!listenForButton) identify.append(element("p", t.identifyUnavailable, "mv-note"))
+      focused.identify = trigger
+      if (identification && simulateButton) {
+        identify.append(button(t.simulateButton, () => simulateButton(device.id)))
+        if (rowProfile?.base === p1Pack) {
+          identify.append(button(t.simulateUnassigned, () => simulateButton(device.id, "button30")))
+        }
+      }
+      details.append(identify)
+    } else if (identification) {
+      stopIdentification()
+      message = []
+      status.textContent = ""
+    }
+
+    const inspected = rows.find(row => row.id === inspectedId)
+    const showDiagram = rowProfile?.base === p1Pack
+    if (showDiagram || inspected) {
+      const tools = element("div", undefined, "mv-wheel-tools")
+      if (showDiagram) tools.append(renderWheelMap(rows, rowProfile, t, focused))
+      if (inspected) tools.append(renderButtonDetail(inspected, rowProfile, profileId, device, t))
+      details.append(tools)
+    }
     if (!rows.length) return
 
     tableFor(rows, rowProfile, t, [t.actions], (tr, _body, row) => {
       const actions = element("td")
-      if (row.actions.length) {
-        const list = element("ul")
-        for (const { action, combination } of row.actions) {
-          const item = element("li", action)
-          if (combination.length) item.append(element("br"), element("kbd", combination.join(" + ")))
-          list.append(item)
-        }
-        actions.append(list)
-      } else {
-        actions.append(element("span", device.bindingsAvailable ? t.unassigned : t.unavailable, "mv-note"))
-      }
+      actions.append(assignedActions(row, device, t))
+      if (row.id === inspectedId) tr.classList.add("mv-row-selected")
       tr.append(actions)
     })
+  }
+
+  function assignedActions(row, device, t) {
+    if (!row.actions.length) {
+      return element("span", device.bindingsAvailable ? t.unassigned : t.unavailable, "mv-note")
+    }
+    const list = element("ul")
+    for (const { action, combination } of row.actions) {
+      const item = element("li", action)
+      if (combination.length) item.append(element("br"), element("kbd", combination.join(" + ")))
+      list.append(item)
+    }
+    return list
+  }
+
+  function renderWheelMap(rows, profile, t, focused) {
+    const map = element("figure", undefined, "mv-wheel-map")
+    const caption = element("figcaption", t.p1Diagram)
+    const diagram = element("div", undefined, "mv-wheel-diagram")
+    for (const part of ["rim", "spokes", "stripe"]) {
+      const shape = element("span", undefined, "mv-wheel-" + part)
+      shape.setAttribute("aria-hidden", "true")
+      diagram.append(shape)
+    }
+    for (const row of rows) {
+      if (!Object.hasOwn(p1Layout, row.id)) continue
+      const [x, y] = p1Layout[row.id]
+      const key = "point-" + row.id
+      const point = button(undefined, () => inspectButton(row.id, key), "mv-wheel-point")
+      if (row.id === "4" || row.id === "5") point.classList.add("mv-wheel-paddle")
+      point.style.left = x + "%"
+      point.style.top = y + "%"
+      point.title = displayInscription(profile.buttons[row.id].inscription, language)
+      point.setAttribute("aria-label", point.title)
+      point.setAttribute("aria-pressed", String(row.id === inspectedId))
+      setChoiceContent(point, row.icon ? "" : row.label, row.icon)
+      diagram.append(point)
+      focused[key] = point
+    }
+    map.append(caption, diagram)
+    return map
+  }
+
+  function renderButtonDetail(row, profile, profileId, device, t) {
+    const detail = element("section", undefined, "mv-button-detail")
+    const title = profile?.added?.[row.id] ? row.inscription : displayInscription(row.inscription, language)
+    const identifier = element("p")
+    identifier.append(element("code", buttonFileStem(row.id)))
+    detail.append(element("h2", title), identifier, assignedActions(row, device, t))
+    if (!profile) return detail
+
+    const inProfile = Object.hasOwn(profile.buttons, row.id)
+    const custom = settings.customIds().includes(profileId)
+    const label = inProfile ? t.changePictogram : t.addButton
+    detail.append(button(custom ? label : t.customizeButton, () => {
+      clearDraft()
+      pendingAction = undefined
+      if (custom) {
+        editorProfileId = profileId
+        screen = "editor"
+        render(openButtonEditor(row.id, profile))
+      } else {
+        creation = { base: profile.base, name: "", control: row.id }
+        screen = "create"
+        render("createName")
+      }
+    }))
+    return detail
+  }
+
+  function openButtonEditor(id, profile) {
+    if (!Object.hasOwn(profile.buttons, id)) {
+      buttonDraft = { control: buttonFileStem(id), label: "", icon: "" }
+      return "buttonForm"
+    }
+    editId = id
+    const added = profile.added[id]
+    if (added) {
+      buttonDraft = { label: added.label, icon: added.icon ?? "" }
+      return "buttonForm"
+    }
+    draft ??= { ...profile.icons }
+    return "icon"
   }
 
   function clearDraft() {
@@ -340,19 +537,23 @@ export function mountWheelPanel(root, {
     return { label, input }
   }
 
-  function renderCreation(t) {
+  function renderCreation(t, focused) {
     const form = element("form", undefined, "mv-profile-form")
-    const base = select(t.template, [["", t.chooseTemplate, true], ...settings.baseIds().map(id =>
+    const quick = creation.control !== undefined
+    const base = quick ? undefined : select(t.template, [["", t.chooseTemplate, true], ...settings.baseIds().map(id =>
       [id, settings.profile(id).name])], creation.base, value => { creation.base = value })
     const { label, input } = textField(t.profileName, creation.name, value => { creation.name = value })
+    focused.createName = input
     input.maxLength = 48
     const submit = element("button", t.create, "mv-primary")
     submit.type = "submit"
     if (inOptions) submit.setAttribute("bng-nav-item", "")
-    form.append(base.field, label, submit, button(t.cancel, () => {
+    if (quick) form.append(element("p", t.basedOn(settings.profile(creation.base).name)))
+    else form.append(base.field)
+    form.append(label, submit, button(t.cancel, () => {
       creation = { base: "", name: "" }
-      screen = "editor"
-      render("editor")
+      screen = quick ? "assign" : "editor"
+      render(screen)
     }))
     form.addEventListener("submit", event => {
       event.preventDefault()
@@ -367,11 +568,13 @@ export function mountWheelPanel(root, {
         return
       }
       editorProfileId = created.id
+      const control = creation.control
       creation = { base: "", name: "" }
       screen = "editor"
       clearDraft()
       message = [created.persisted ? "created" : "createdForSession"]
-      render("editorProfile")
+      if (quick) selected = created.id
+      render(quick ? openButtonEditor(control, settings.profile(created.id)) : "editorProfile")
     })
     fields.append(form)
   }
@@ -438,7 +641,7 @@ export function mountWheelPanel(root, {
       const persisted = settings.saveButton(editorProfileId, id, buttonDraft.label, buttonDraft.icon, !adding)
       if (persisted !== undefined) finishEdit(persisted, "edit-" + id)
     })
-    focused.buttonForm = controlInput ?? input
+    focused.buttonForm = buttonDraft.control && buttonId(buttonDraft.control) !== undefined ? input : controlInput ?? input
     return form
   }
 
@@ -520,10 +723,7 @@ export function mountWheelPanel(root, {
       const baseIcon = base.buttons[row.id]?.icon
       const changed = !added && row.icon !== baseIcon
       const edit = button(t.edit, () => {
-        editId = row.id
-        if (added) buttonDraft = { label: added.label, icon: added.icon ?? "" }
-        else draft ??= { ...profile.icons }
-        render(added ? "buttonForm" : "icon")
+        render(openButtonEditor(row.id, profile))
       }, "mv-edit")
       edit.setAttribute("aria-label", (added ? t.editButton : t.editIcon) + " " + inscription)
       edit.setAttribute("aria-expanded", String(editing))
@@ -622,6 +822,8 @@ export function mountWheelPanel(root, {
     for (const [id, label] of [["assign", t.assignmentScreen], ["editor", t.profileScreen], ["create", t.creationScreen]]) {
       const tab = button(label, () => {
         if (screen === id) return
+        stopIdentification()
+        if (creation.control !== undefined) creation = { base: "", name: "" }
         screen = id
         pendingAction = undefined
         message = []
@@ -634,10 +836,11 @@ export function mountWheelPanel(root, {
     fields.replaceChildren()
     details.replaceChildren()
     note.textContent = ""
-    status.textContent = message.map(key => t[key]).join(" ")
+    status.textContent = message[0] === "identified" ? t.identified(buttonFileStem(inspectedId)) : message.map(key => t[key]).join(" ")
     if (screen === "assign") renderAssignment(t, focused)
     else if (screen === "editor") renderEditor(t, focused)
-    else renderCreation(t)
+    else renderCreation(t, focused)
+    for (const [key, node] of Object.entries(focused)) node.dataset.wheelFocus = key
     focused[focus]?.focus()
   }
 
@@ -650,8 +853,16 @@ export function mountWheelPanel(root, {
   return {
     refresh: render,
     refreshAssignments() {
-      if (screen === "assign") render(doc.activeElement === refreshButton ? "refresh" : undefined)
+      if (screen === "assign") {
+        const active = doc.activeElement
+        render(content.contains(active) ? active.dataset?.wheelFocus : undefined)
+      }
     },
-    dispose() { releaseTextInput(); style.remove(); content.remove() },
+    stopIdentification() {
+      stopIdentification()
+      message = []
+      inspectedId = undefined
+    },
+    dispose() { stopIdentification(); releaseTextInput(); style.remove(); content.remove() },
   }
 }

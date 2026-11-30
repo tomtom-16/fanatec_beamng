@@ -71,6 +71,33 @@ export function observeBeamngBindings({ events, lua }, onChange) {
   }
 }
 
+export function listenForWheelButton(events, engineLua, device, onPress) {
+  function receive(data) {
+    if (data?.devName !== device || !Number.isFinite(data.value) || data.value <= 0 ||
+        (data.controlType && !["button", "pov"].includes(data.controlType))) return
+    const id = buttonId(data.control)
+    if (id !== undefined) onPress(id)
+  }
+
+  events.on("RawInputChanged", receive)
+  const forward = enabled => engineLua(
+    `if WinInput and WinInput.setForwardRawEvents then WinInput.setForwardRawEvents(${enabled}) end`)
+  try {
+    forward(true)
+  } catch (error) {
+    events.off("RawInputChanged", receive)
+    throw error
+  }
+  return () => {
+    events.off("RawInputChanged", receive)
+    try {
+      forward(false)
+    } catch (error) {
+      console.warn("[Wheel Hub] Impossible d’arrêter le suivi des appuis.", error)
+    }
+  }
+}
+
 function bindingGroups(snapshot) {
   const groups = new Map()
   if (!Array.isArray(snapshot?.bindings)) return groups

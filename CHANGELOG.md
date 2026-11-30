@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 0.4.0 — 30 novembre 2026
+
+- **Appuie pour identifier** affiche l’identifiant d’un bouton du volant sélectionné, y compris d’un bouton absent du tableau. Wheel Hub propose de l’ajouter à un profil personnalisé.
+- Le schéma interactif du **Fanatec P1 V2** affiche les actions et les combinaisons par bouton, surligne le point identifié et donne accès à l’éditeur de pictogramme.
+- Les appuis peuvent être simulés dans l’aperçu hors jeu. La réception depuis le matériel reste à confirmer dans BeamNG.
+
 ## 0.3.3 — 30 novembre 2026
 
 - **Actions associées** affiche les affectations actives publiées par BeamNG, y compris les combinaisons. Wheel Hub demande les données à l’ouverture et via **Actualiser**.

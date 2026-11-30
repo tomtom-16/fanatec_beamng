@@ -1,5 +1,6 @@
 import { mountWheelPanel } from "../src/wheel-panel.js"
 import { openProfileSettings } from "../src/wheel-profiles.js"
+import { listenForWheelButton } from "../src/beamng-wheel-data.js"
 
 const input = (device, id, label) => ({ device, id, label })
 const assignment = (action, ...controls) => ({ action, controls })
@@ -62,11 +63,20 @@ function devicesFor(language) {
 
 const catalogueText = [...document.querySelectorAll("[data-en]")].map(node =>
   ({ node, fr: node.textContent, en: node.dataset.en }))
+const rawInput = new EventTarget()
+const events = {
+  on: (name, handler) => rawInput.addEventListener(name, handler),
+  off: (name, handler) => rawInput.removeEventListener(name, handler),
+}
 mountWheelPanel(document.querySelector("#wheel-hub"), {
   getDevices: devicesFor,
   settings: openProfileSettings({ selected: {}, custom: {} }),
   iconUrl: id => "../src/icons/" + id + ".svg",
   simulated: true,
+  listenForButton: (device, handler) => listenForWheelButton(events, () => {}, device, handler),
+  simulateButton(devName, control = devName === "wheel0" ? "button1" : "button13") {
+    rawInput.dispatchEvent(Object.assign(new Event("RawInputChanged"), { devName, control, controlType: "button", value: 1 }))
+  },
   onLanguageChange(language) {
     document.documentElement.lang = language
     for (const item of catalogueText) item.node.textContent = item[language]

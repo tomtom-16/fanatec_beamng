@@ -9,6 +9,9 @@ Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de l
 - [Aperçu Wheel Hub hors ligne](preview/index.html)
 
 Dans **Gérer**, ouvre un profil personnalisé et choisis **Ajouter un bouton**. Sélectionne un bouton détecté dans les affectations du volant ou saisis son identifiant BeamNG, par exemple `button12`. Donne-lui un libellé et, si tu le souhaites, un pictogramme. **Retirer du profil** restaure sa présentation native. Les affectations se règlent dans BeamNG.
+
+Dans **Profils → Affecter**, choisis le volant puis clique sur **Appuie pour identifier**. L’appui reçu affiche l’identifiant BeamNG et surligne le bouton dans le tableau. Si le profil affiché est basé sur le P1 V2, tu peux aussi sélectionner directement un bouton sur le schéma de la jante, consulter ses actions et ouvrir l’éditeur de pictogramme. Pour un profil de base, Wheel Hub propose de créer une copie personnalisée puis de l’appliquer dans **Affecter**. Dans l’aperçu hors jeu, **Simuler un appui** et **Simuler un bouton libre** permettent d’essayer les deux parcours.
+
 - [Installation, vérification en jeu et retour arrière](docs/installation.md)
 - [Correspondance des boutons](docs/button-mapping.md)
 - [Architecture et configuration](docs/architecture.md)
@@ -43,4 +46,4 @@ npm run preview
 ./scripts/diagnose.ps1
 ```
 
-Le build produit `dist/fanatec_p1_v2_imagepack-0.3.3.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.
+Le build produit `dist/fanatec_p1_v2_imagepack-0.4.0.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.

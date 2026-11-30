@@ -21,6 +21,16 @@ export const buttons = Object.freeze({
   upov: { inscription: "Joystick haut", label: "J↑" },
 })
 
+// Positions schématiques en pourcentage, de face, d’après le guide Fanatec.
+export const p1Layout = {
+  "5": [16, 29], "4": [84, 29],
+  "11": [20, 42], "8": [33, 42], "21": [42, 48], "27": [42, 61],
+  "7": [20, 67], "9": [33, 67],
+  upov: [26.5, 47.5], lpov: [20, 55], "24": [26.5, 55], rpov: [33, 55], dpov: [26.5, 62.5],
+  "10": [59, 48], "6": [59, 61],
+  "3": [70, 42], "0": [70, 67], "26": [76.5, 55], "2": [83, 42], "1": [83, 67],
+}
+
 export function buttonFileStem(id) {
   return /^\d+$/.test(id) ? `button${id}` : id
 }
