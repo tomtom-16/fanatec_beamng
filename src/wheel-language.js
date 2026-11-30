@@ -2,7 +2,7 @@ export const wheelHubName = "Wheel Hub"
 
 export const wheelText = {
   fr: {
-    language: "Langue", close: "Fermer", refresh: "Actualiser", controller: "Contrôleur",
+    language: "Langue", refresh: "Actualiser", controller: "Contrôleur",
     profiles: "Profils", profilesLabel: "Profils :", assignmentScreen: "Affecter", profileScreen: "Gérer", creationScreen: "Créer",
     noWheel: "Aucun volant détecté.", automatic: "Automatique", automaticProfile: "Profil automatique",
     profile: "Profil d’icônes", provisional: "relevé à confirmer", apply: "Appliquer",
@@ -26,7 +26,7 @@ export const wheelText = {
     removed: "Profil supprimé.", removedForSession: "Profil supprimé pour cette session.",
   },
   en: {
-    language: "Language", close: "Close", refresh: "Refresh", controller: "Controller",
+    language: "Language", refresh: "Refresh", controller: "Controller",
     profiles: "Profiles", profilesLabel: "Profiles:", assignmentScreen: "Assign", profileScreen: "Manage", creationScreen: "Create",
     noWheel: "No wheel detected.", automatic: "Automatic", automaticProfile: "Automatic profile",
     profile: "Icon profile", provisional: "mapping pending", apply: "Apply",

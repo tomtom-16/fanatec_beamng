@@ -1,9 +1,11 @@
 import useControls from "@/services/controls"
+import { useBridge } from "@/bridge"
+import { icons } from "@/assets/fonts/bngIcons/bngIcons.js"
 import { shallowReactive } from "vue"
 import { readBeamngWheels, wheelSelectionKey } from "./beamng-wheel-data.js"
+import { mountControlsMenu } from "./beamng-wheel-ui.js"
 import { mountPictograms, pictogramUrl } from "./pictograms.js"
 import { attachViewerHook } from "./viewer-hook.js"
-import { mountBeamngPanel } from "./wheel-panel.js"
 import { openProfileSettings, p1Pack } from "./wheel-profiles.js"
 
 let detach
@@ -23,8 +25,9 @@ export function onLoad() {
       if (profile?.base === p1Pack) return profile.icons[id]
     },
   })
-  const stopPanel = mountBeamngPanel({
+  const stopPanel = mountControlsMenu({
     getDevices: () => readBeamngWheels(store, observedPacks), settings, iconUrl: pictogramUrl,
+    icons, bridge: useBridge,
   })
   detach = () => {
     stopPanel?.()

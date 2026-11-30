@@ -35,4 +35,16 @@ L’œil a été essayé en premier dans Chrome avec un gabarit reproduisant le 
 ## Wheel Hub en 0.3.0
 
 - Hors jeu, Chrome a ouvert l’aperçu depuis un fichier local. Le parcours a couvert les associations simulées, le changement de profil par contrôleur, l’enregistrement d’un pictogramme personnalisé, la restauration de l’icône du pack et la mémorisation après rechargement. Le dialogue a aussi été ouvert, fermé et retiré dans Chrome avec des contrôleurs simulés.
-- En jeu, il reste à vérifier le montage du panneau dans le navigateur intégré, l’accès aux affectations actives via le store et la durée de vie du stockage local. Les nouveaux packs utilisent des clés physiques provisoires. Leurs identifiants d’entrée et le ciblage des contrôleurs devront être relevés sur les volants disponibles.
+- En jeu, l’utilisateur a vu le bouton **Wheel Hub** en bas à gauche. Il a signalé que les listes ne s’ouvraient pas et que le clavier ne saisissait pas le nom du profil. L’accès aux affectations actives via le store et la durée de vie du stockage local restent à vérifier. Les identifiants d’entrée des nouveaux packs sont à relever sur les volants disponibles.
+
+## Intégration des commandes en 0.3.1
+
+- Sur la même version Steam, `modules/options/runtime/layout.json` définit les catégories `controls`, `ffb` et `hardware`. `OptionsBody.vue` les rend dans `.options-subcategories`. Le registre local des slots de mods ne propose aucun emplacement dans ce menu. Le mod repère **Matériel** par le glyphe de son bouton et celui de l’entrée FFB précédente. Il insère **Wheel Hub** après cette entrée au montage du menu et rétablit le bouton flottant si le menu disparaît.
+- `BngTextInput.js` pilote la saisie via `lua.setCEFTyping` et l’événement `CEFTypingLostFocus`. La 0.3.1 raccorde le champ de nom à ce mécanisme et affiche les choix dans le document avec des blocs dépliables. Le composant BeamNG `BngDropdown` affiche ses options dans un conteneur global via `Teleport`, hors du dialogue modal.
+- Hors jeu, Chrome a vérifié l’insertion et le remontage du bouton sur un menu simulé, l’ouverture des choix, la création au clavier d’un profil avec accents, l’édition d’un pictogramme et le changement de langue dans l’aperçu. Les appels au jeu ont été simulés. Le comportement des listes et la saisie via le pont Lua restent à valider dans BeamNG.
+- En jeu, l’utilisateur a signalé la présence du bouton flottant dans le menu principal et l’ouverture de Wheel Hub en superposition depuis les options. Il a pu ouvrir le sélecteur d’icônes et a constaté que l’image apparaissait après le choix.
+
+## Page Wheel Hub en 0.3.2
+
+- `OptionsBody.vue` place les rubriques à gauche et leur contenu dans `.options-content-main`. La 0.3.2 insère le panneau dans cette zone à partir de l’entrée existante sous **Matériel**. La catégorie de commandes conserve sa route BeamNG et gère le retour aux autres rubriques.
+- Hors jeu, Chrome a vérifié l’ouverture dans la zone des options, le retour au contenu natif, le démontage et le remontage du menu, la saisie d’un nom avec accents et l’affichage des SVG avant la sélection. Le menu et le pont Lua étaient simulés. L’intégration de la 0.3.2 reste à vérifier en jeu.

@@ -4,7 +4,7 @@ Le mod affiche les pictogrammes du Fanatec P1 V2 dans les indications de command
 
 Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de la 0.2.1 et de ses 19 SVG depuis le ZIP utilisateur. La présentation agrandie a été validée en jeu par l’utilisateur.
 
-La version 0.3.0 ajoute **Wheel Hub**, avec une interface en français et en anglais. L’aperçu interactif utilise des contrôleurs simulés pour essayer la liste des actions par bouton, le choix du profil et la personnalisation des icônes. Le panneau et la lecture des affectations de cette version restent à valider dans BeamNG. Les packs CSL GT3, MOZA ES Lite, ES et ESX attendent leurs relevés d’identifiants en jeu.
+**Wheel Hub** affiche les actions par bouton et permet de choisir et de personnaliser les profils d’icônes en français et en anglais. Dans **Options → Contrôles**, la ligne **Wheel Hub**, juste sous **Matériel**, ouvre le panneau dans la page des options. Le sélecteur de pictogrammes affiche chaque icône à côté de son libellé. L’aperçu interactif utilise des contrôleurs simulés. Les packs CSL GT3, MOZA ES Lite, ES et ESX attendent leurs relevés d’identifiants en jeu.
 
 - [Aperçu Wheel Hub hors ligne](preview/index.html)
 - [Installation, vérification en jeu et retour arrière](docs/installation.md)
@@ -41,4 +41,4 @@ npm run preview
 ./scripts/diagnose.ps1
 ```
 
-Le build produit `dist/fanatec_p1_v2_imagepack-0.3.0.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.
+Le build produit `dist/fanatec_p1_v2_imagepack-0.3.2.zip`. Le test PowerShell exécute le cycle d’installation dans un dossier temporaire avec le jeu fermé. La page d’aperçu s’ouvre directement dans un navigateur et utilise son stockage local si celui-ci est disponible.

@@ -4,24 +4,38 @@ import { wheelHubName, wheelText } from "./wheel-language.js"
 
 const stylesheet = `
 .wheel-hub { color-scheme: dark; color: #edf1f5; background: #131920; font: 15px/1.5 system-ui, sans-serif; text-align: left; }
-.wheel-hub *, .wheel-hub-launcher { box-sizing: border-box; }
-.wheel-hub-dialog { width: min(70rem, 94vw); max-height: 90vh; padding: 0; border: 1px solid #3a4755; border-radius: 12px; }
-.wheel-hub-dialog::backdrop { background: #05080bbd; }
+.wheel-hub * { box-sizing: border-box; }
+.wheel-hub-options-page { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; background: transparent; }
+.options-content-main.wheel-hub-options-active > :is(.options-content, .options-apply-footer) { display: none; }
+.options-subcategories.wheel-hub-options-active > .options-category-side.selected:not(.wheel-hub-menu-entry) {
+  --bng-bg-enabled: var(--category-button-bg, transparent);
+  --bng-bg-hover: var(--category-button-hover-bg, var(--bng-orange-500));
+  --bng-bg-enabled-opacity: var(--category-button-bg-opacity, 1);
+  --bng-bg-border-radius: var(--category-button-border-radius, var(--bng-corners-2));
+  --category-side-bg-right: var(--category-button-bg-right, 0);
+}
 .wheel-hub .mv-panel { padding: clamp(1rem, 3vw, 2rem); }
+.wheel-hub-options-page .mv-panel { padding: .75rem; }
 .wheel-hub .mv-header, .wheel-hub .mv-fields, .wheel-hub .mv-navigation { display: flex; align-items: center; gap: .75rem; }
 .wheel-hub .mv-header { justify-content: space-between; flex-wrap: wrap; }
 .wheel-hub .mv-header-controls { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
 .wheel-hub h1 { font: 720 clamp(1.5rem, 4vw, 2.6rem)/1.15 system-ui, sans-serif; letter-spacing: -.035em; margin: 0; }
 .wheel-hub .mv-fields { flex-wrap: wrap; align-items: end; margin: 1.25rem 0 .6rem; }
-.wheel-hub label { display: grid; gap: .25rem; color: #dce4ed; font-weight: 600; min-width: 0; max-width: 100%; }
-.wheel-hub label > select, .wheel-hub label > input { width: 100%; min-width: 0; }
-.wheel-hub button, .wheel-hub input, .wheel-hub select, .wheel-hub-launcher {
+.wheel-hub label, .wheel-hub .mv-choice { display: grid; gap: .25rem; color: #dce4ed; font-weight: 600; min-width: 0; max-width: 100%; }
+.wheel-hub label > input { width: 100%; min-width: 0; }
+.wheel-hub .mv-choice > details { margin: 0; }
+.wheel-hub button, .wheel-hub input, .wheel-hub summary {
   min-height: 2.45rem; max-width: 100%; padding: .35rem .7rem; border: 1px solid #506071;
   border-radius: 6px; color: #edf1f5; background: #222d39; font: inherit; }
-.wheel-hub button, .wheel-hub-launcher { cursor: pointer; }
+.wheel-hub button, .wheel-hub summary { cursor: pointer; }
+.wheel-hub .mv-choices { display: grid; gap: .25rem; margin-top: .25rem; max-height: 12rem; overflow: auto; }
+.wheel-hub .mv-choices button { text-align: left; }
+.wheel-hub .mv-choice-icon { width: 1.5rem; height: 1.5rem; margin-inline-end: .5rem; vertical-align: middle; filter: invert(1); }
+.wheel-hub .mv-choices [aria-current="true"] { border-color: #9ddcf6; }
+.wheel-hub .mv-fields:has(details[open]), .wheel-hub .mv-create-profile:has(details[open]), .wheel-hub .mv-header-controls:has(details[open]) { align-items: start; }
 .wheel-hub button:disabled { opacity: .55; cursor: default; }
-.wheel-hub button:hover:not(:disabled), .wheel-hub-launcher:hover { background: #304052; }
-.wheel-hub :focus-visible, .wheel-hub-launcher:focus-visible { outline: 2px solid #9ddcf6; outline-offset: 2px; }
+.wheel-hub button:hover:not(:disabled), .wheel-hub summary:hover { background: #304052; }
+.wheel-hub :focus-visible { outline: 2px solid #9ddcf6; outline-offset: 2px; }
 .wheel-hub .mv-primary { color: #101b23; background: #ace4fa; border-color: #ace4fa; font-weight: 700; }
 .wheel-hub .mv-primary:hover:not(:disabled) { background: #d2f1ff; }
 .wheel-hub .mv-navigation { flex-wrap: wrap; margin-top: 1rem; }
@@ -50,11 +64,10 @@ const stylesheet = `
 .wheel-hub .mv-editor .mv-fields { margin: .2rem 0; }
 .wheel-hub ul { margin: 0; padding-left: 1.2rem; }
 .wheel-hub kbd, .wheel-hub code { font: 13px ui-monospace, monospace; color: #ccdae7; }
-.wheel-hub-launcher { position: fixed; z-index: 1000; bottom: 1rem; left: 1rem; font: 600 14px system-ui, sans-serif; }
 @media (max-width: 42rem) { .wheel-hub th, .wheel-hub td { padding-inline: .45rem; } }
 `
 
-export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated = false, close, onLanguageChange }) {
+export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated = false, inOptions = false, onLanguageChange }) {
   const doc = root.ownerDocument
   function element(tag, text, className) {
     const node = doc.createElement(tag)
@@ -66,23 +79,61 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   function button(label, click, className) {
     const node = element("button", label, className)
     node.type = "button"
+    if (inOptions) node.setAttribute("bng-nav-item", "")
     node.addEventListener("click", click)
     return node
   }
 
+  function setChoiceContent(node, name, icon) {
+    node.textContent = name
+    if (!icon) return
+    const image = element("img", undefined, "mv-choice-icon")
+    image.src = iconUrl(icon)
+    image.loading = "lazy"
+    image.alt = ""
+    node.prepend(image)
+  }
+
   function select(label, options, value, change) {
-    const field = element("label", label)
-    const control = element("select")
-    for (const [key, name, disabled] of options) {
-      const option = element("option", name)
-      option.value = key
-      option.disabled = Boolean(disabled)
-      control.append(option)
+    const field = element("div", undefined, "mv-choice")
+    const caption = element("span", label)
+    const disclosure = element("details")
+    const selected = options.find(([key]) => key === value) ?? options[0]
+    const control = element("summary")
+    if (inOptions) control.setAttribute("bng-nav-item", "")
+    function show(name, icon) {
+      setChoiceContent(control, name, icon)
+      control.setAttribute("aria-label", label + " · " + name)
     }
-    control.value = value
-    control.addEventListener("change", () => change(control.value))
-    field.append(control)
-    return field
+    show(selected?.[1] ?? "", selected?.[3])
+    const list = element("div", undefined, "mv-choices")
+    for (const [key, name, disabled, icon] of options) {
+      const option = button(name, () => {
+        disclosure.open = false
+        show(name, icon)
+        list.querySelector("[aria-current]")?.removeAttribute("aria-current")
+        option.setAttribute("aria-current", "true")
+        control.focus()
+        change(key)
+      })
+      setChoiceContent(option, name, icon)
+      if (key === value) option.setAttribute("aria-current", "true")
+      option.disabled = Boolean(disabled)
+      list.append(option)
+    }
+    disclosure.addEventListener("focusout", event => {
+      if (!disclosure.contains(event.relatedTarget)) disclosure.open = false
+    })
+    disclosure.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !disclosure.open) return
+      event.preventDefault()
+      event.stopPropagation()
+      control.focus()
+      disclosure.open = false
+    })
+    disclosure.append(control, list)
+    field.append(caption, disclosure)
+    return { field, control, disclosure, list }
   }
 
 
@@ -111,6 +162,7 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   let editId
   let draft
   let creation = { base: "", name: "" }
+  let nameInput
   let pendingRemoval = false
   let message = []
   let language = settings.language()
@@ -211,9 +263,9 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       render("assignment")
     }, "mv-primary")
     apply.disabled = !device.key || Boolean(profile && !usable) || selected === undefined
-    fields.append(deviceSelect, assignmentSelect, apply)
+    fields.append(deviceSelect.field, assignmentSelect.field, apply)
     if (!simulated) fields.append(refresh)
-    Object.assign(focused, { device: deviceSelect.lastElementChild, assignment: assignmentSelect.lastElementChild })
+    Object.assign(focused, { device: deviceSelect.control, assignment: assignmentSelect.control })
 
     const notes = simulated ? [t.preview] : []
     if (device.key?.startsWith("session-")) notes.push(t.sessionWheel)
@@ -251,10 +303,10 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
     const form = element("form", undefined, "mv-create-profile")
     const base = select(t.template, [["", t.chooseTemplate, true], ...settings.baseIds().map(id =>
       [id, profileName(settings.profile(id), t)])], creation.base, value => { creation.base = value })
-    const baseSelect = base.lastElementChild
-    baseSelect.required = true
     const label = element("label", t.profileName)
     const input = element("input")
+    nameInput = input
+    if (inOptions) input.setAttribute("bng-nav-item", "")
     input.type = "text"
     input.required = true
     input.maxLength = 48
@@ -263,13 +315,19 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
     label.append(input)
     const submit = element("button", t.create, "mv-primary")
     submit.type = "submit"
-    form.append(base, label, submit, button(t.cancel, () => {
+    if (inOptions) submit.setAttribute("bng-nav-item", "")
+    form.append(base.field, label, submit, button(t.cancel, () => {
       creation = { base: "", name: "" }
       screen = "editor"
       render("editor")
     }))
     form.addEventListener("submit", event => {
       event.preventDefault()
+      if (!creation.base) {
+        base.control.focus()
+        base.disclosure.open = true
+        return
+      }
       const created = settings.create(creation.base, creation.name)
       if (!created) {
         input.focus()
@@ -296,8 +354,8 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       message = []
       render("editorProfile")
     })
-    fields.append(profileSelect)
-    focused.editorProfile = profileSelect.lastElementChild
+    fields.append(profileSelect.field)
+    focused.editorProfile = profileSelect.control
     if (isCustom && !pendingRemoval && editId === undefined) {
       const remove = button(t.removeProfile, () => {
         pendingRemoval = true
@@ -350,20 +408,21 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
 
       tr.classList.add("mv-row-editing")
       const choices = Object.entries(iconCatalog)
-        .map(([id, text]) => [id, displayInscription(text, language)])
+        .map(([id, text]) => [id, displayInscription(text, language), false, id])
         .sort((left, right) => left[1].localeCompare(right[1], language))
       const picker = select(t.iconFor + " " + inscription,
-        [["", t.packIcon], ...choices], draft[row.id] ?? "", value => {
+        [["", t.packIcon, false, profile.buttons[row.id]?.icon], ...choices], draft[row.id] ?? "", value => {
           if (value) draft[row.id] = value
           else delete draft[row.id]
           render("icon")
         })
-      focused.icon = picker.lastElementChild
+      focused.icon = picker.control
       const form = element("form", undefined, "mv-fields")
       form.id = "wheel-hub-profile-form"
       const confirm = element("button", t.save)
       confirm.type = "submit"
-      form.append(picker, confirm, button(t.cancel, () => {
+      if (inOptions) confirm.setAttribute("bng-nav-item", "")
+      form.append(picker.field, confirm, button(t.cancel, () => {
         clearDraft()
         render("editorProfile")
       }))
@@ -384,6 +443,7 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
   }
 
   function render(focus) {
+    releaseNameInput()
     const t = wheelText[language]
     root.lang = language
     const languageSelect = select(t.language, [["fr", "Français"], ["en", "English"]], language, value => {
@@ -392,13 +452,12 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
       onLanguageChange?.(value)
       render("language")
     })
-    const languageOptions = languageSelect.lastElementChild.options
+    const languageOptions = languageSelect.list.children
     languageOptions[0].lang = "fr"
     languageOptions[1].lang = "en"
-    headerControls.replaceChildren(languageSelect)
-    if (close) headerControls.append(button(t.close, close))
+    headerControls.replaceChildren(languageSelect.field)
 
-    const focused = { language: languageSelect.lastElementChild }
+    const focused = { language: languageSelect.control }
     navigation.setAttribute("aria-label", t.profiles)
     const navLabel = element("span", t.profilesLabel, "mv-nav-label")
     navLabel.setAttribute("aria-hidden", "true")
@@ -425,30 +484,11 @@ export function mountWheelPanel(root, { getDevices, settings, iconUrl, simulated
     focused[focus]?.focus()
   }
 
-  render()
-  return { refresh: render, dispose() { style.remove(); content.remove() } }
-}
-
-export function mountBeamngPanel(options) {
-  const doc = globalThis.document
-  if (!doc?.body || typeof doc.createElement("dialog").showModal !== "function") return
-  const dialog = doc.createElement("dialog")
-  dialog.className = "wheel-hub-dialog"
-  dialog.setAttribute("aria-labelledby", "wheel-hub-title")
-  const panel = mountWheelPanel(dialog, { ...options, close: () => dialog.close() })
-  const launcher = doc.createElement("button")
-  launcher.type = "button"
-  launcher.className = "wheel-hub-launcher"
-  launcher.textContent = wheelHubName
-  launcher.addEventListener("click", () => {
-    if (dialog.open) return
-    panel.refresh()
-    dialog.showModal()
-  })
-  doc.body.append(dialog, launcher)
-  return () => {
-    panel.dispose()
-    dialog.remove()
-    launcher.remove()
+  function releaseNameInput() {
+    if (nameInput === doc.activeElement) nameInput.blur()
+    nameInput = undefined
   }
+
+  render()
+  return { refresh: render, dispose() { releaseNameInput(); style.remove(); content.remove() } }
 }

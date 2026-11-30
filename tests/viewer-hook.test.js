@@ -34,6 +34,12 @@ test("le point d’entrée charge une seule fois, décharge et recharge", async 
       if (specifier === "vue") {
         return nextResolve("data:text/javascript,export const shallowReactive = value => value", context)
       }
+      if (specifier === "@/bridge") {
+        return nextResolve("data:text/javascript,export const useBridge = () => ({})", context)
+      }
+      if (specifier === "@/assets/fonts/bngIcons/bngIcons.js") {
+        return nextResolve("data:text/javascript,export const icons = {}", context)
+      }
       return nextResolve(specifier, context)
     },
   })

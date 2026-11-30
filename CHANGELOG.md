@@ -1,5 +1,15 @@
 # Historique des versions
 
+## 0.3.2 — 30 novembre 2026
+
+- **Wheel Hub** s’affiche dans la zone de contenu des options de commandes. L’accès se fait depuis la ligne sous **Matériel**.
+- Le sélecteur d’icônes affiche le pictogramme de chaque choix à côté de son libellé.
+
+## 0.3.1 — 30 novembre 2026
+
+- Entrée **Wheel Hub** sous **Matériel** dans les options de commandes de BeamNG.
+- Listes de choix affichées dans le panneau et activation de la saisie clavier de BeamNG pendant l’édition du nom de profil.
+
 ## 0.3.0 — 30 novembre 2026
 
 - Aperçu interactif **Wheel Hub** avec actions par bouton, combinaisons, choix du profil par contrôleur et pictogrammes personnalisables.

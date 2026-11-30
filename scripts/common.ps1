@@ -9,10 +9,11 @@ $legacyIcons = @(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21, 24, 26 | ForEach-Obje
     @('icons/rpov.svg', 'icons/lpov.svg', 'icons/dpov.svg', 'icons/upov.svg')
 $legacySvgFiles = $textModFiles + 'pictograms.js' + $legacyIcons
 $legacyWheelFiles = $legacySvgFiles + 'icons/button27.svg'
-$modFiles = $legacyWheelFiles + @('beamng-wheel-data.js', 'wheel-bindings.js', 'wheel-language.js', 'wheel-panel.js', 'wheel-profiles.js') + @(
+$legacyHubFiles = $legacyWheelFiles + @('beamng-wheel-data.js', 'wheel-bindings.js', 'wheel-language.js', 'wheel-panel.js', 'wheel-profiles.js') + @(
     Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src/icons') -Filter 'pack-*.svg' -File |
         Sort-Object Name | ForEach-Object { "icons/$($_.Name)" }
 )
+$modFiles = $legacyHubFiles + 'beamng-wheel-ui.js'
 $entryRoot = "ui/ui-vue/mods/$modName"
 
 function Get-BeamNGContext([string] $UserPath, [string] $GamePath) {
@@ -83,6 +84,7 @@ function Assert-ModArchive([string] $Archive, [switch] $Current) {
             if ($actual.Count -eq $textModFiles.Count) { $files = $textModFiles }
             elseif ($actual.Count -eq $legacySvgFiles.Count) { $files = $legacySvgFiles }
             elseif ($actual.Count -eq $legacyWheelFiles.Count) { $files = $legacyWheelFiles }
+            elseif ($actual.Count -eq $legacyHubFiles.Count) { $files = $legacyHubFiles }
         }
         $expected = $files | ForEach-Object { "$entryRoot/$_" }
         if ($actual.Count -ne $files.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
