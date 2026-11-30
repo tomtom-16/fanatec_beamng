@@ -27,7 +27,7 @@ export function buttonFileStem(id) {
 
 export function buttonId(control) {
   if (typeof control !== "string" && typeof control !== "number") return undefined
-  const id = String(control).toLowerCase().replace(/^button(?=\d+$)/, "")
+  const id = String(control).trim().toLowerCase().replace(/^button(?=\d+$)/, "").replace(/^0+(?=\d)/, "")
   if (/^(\d+|[rlud]pov)$/.test(id)) return id
 }
 

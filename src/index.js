@@ -19,11 +19,10 @@ export function onLoad() {
   const observedPacks = new WeakMap()
   const stopHook = attachViewerHook(store, {
     createPictograms: () => mountPictograms(shallowReactive(new Set())),
-    iconOverride(device, id, pack) {
+    profileButton(device, id, pack) {
       observedPacks.set(store.controllers[device], pack)
       const profileId = settings.selected(wheelSelectionKey(store.controllers, device))
-      const profile = settings.profile(profileId)
-      if (profile?.base === p1Pack) return profile.icons[id]
+      return settings.button(profileId, id, p1Pack)
     },
   })
   const bridge = useBridge()

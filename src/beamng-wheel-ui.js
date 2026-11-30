@@ -118,7 +118,7 @@ function mountTyping(root, { lua, events }) {
   let input
 
   function start(event) {
-    if (!event.target.matches(".mv-create-profile input")) return
+    if (!event.target.matches(".mv-profile-form input")) return
     input = event.target
     lua.setCEFTyping(true)
   }

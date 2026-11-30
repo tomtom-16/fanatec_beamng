@@ -1,11 +1,68 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { observeBeamngBindings, readBeamngWheels, wheelSelectionKey } from "../src/beamng-wheel-data.js"
+import { attachViewerHook } from "../src/viewer-hook.js"
 import { rowsForWheel } from "../src/wheel-bindings.js"
 import { openProfileSettings, p1Pack, storageKey } from "../src/wheel-profiles.js"
 
 const emptyState = () => ({ custom: {}, selected: {} })
 const fanatec = { vidpid: "00200eb7", name: "Fanatec", imagePack: "fanatec_generic" }
+
+test("les boutons ajoutés sont propres au profil et rejoignent leurs affectations existantes", () => {
+  const data = new Map()
+  const getStorage = () => ({ getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) })
+  const settings = openProfileSettings(emptyState(), getStorage)
+  const { id } = settings.create(p1Pack, "Circuit")
+  assert.equal(settings.saveButton(id, "button1", "Doublon"), undefined)
+  assert.equal(settings.saveButton(id, "xaxis", "Axe"), undefined)
+  assert.equal(settings.saveButton(id, "12", "  "), undefined)
+  assert.equal(settings.saveButton(id, " BUTTON012 ", " Phares ", "pack-cam"), true)
+  assert.equal(settings.saveButton(id, "12", "Doublon"), undefined)
+  assert.equal(settings.saveButton(id, "99", "Radio"), true)
+
+  const reloaded = openProfileSettings(emptyState(), getStorage)
+  assert.equal(reloaded.profile(p1Pack).buttons[12], undefined)
+  const device = { id: "wheel0", buttons: ["12"], bindings: [{ action: "Phares", controls: [{ device: "wheel0", id: "12" }] }] }
+  const rows = rowsForWheel(device, reloaded.profile(id))
+  assert.deepEqual(rows.filter(row => row.id === "12"), [{
+    id: "12", inscription: "Phares", label: "Phares", icon: "pack-cam", actions: [{ action: "Phares", combination: [] }],
+  }])
+  assert.deepEqual(rows.find(row => row.id === "99").actions, [])
+  assert.equal(reloaded.saveButton(id, "12", "Feux", "", true), true)
+  assert.equal(reloaded.button(id, "12", p1Pack).icon, undefined)
+  assert.equal(reloaded.removeButton(id, "12"), true)
+  const final = openProfileSettings(emptyState(), getStorage).profile(id)
+  assert.equal(final.buttons[12], undefined)
+  assert.equal(final.buttons[99].label, "Radio")
+})
+
+test("le rendu des boutons ajoutés suit le profil actif et vérifie le volant, le pack et les axes", () => {
+  const settings = openProfileSettings(emptyState(), () => undefined)
+  const { id } = settings.create(p1Pack, "Circuit")
+  const controllers = { wheel0: fanatec, wheel1: { ...fanatec, name: "Autre" }, wheel2: { ...fanatec, vidpid: "12345678" }, keyboard0: fanatec }
+  const viewer = Object.freeze({ devName: "wheel0", imagePack: fanatec.imagePack, control: "12", labelIcon: "native" })
+  const store = { controllers, makeViewerObj: value => value }
+  settings.saveButton(id, "button12", "Phares", "pack-cam")
+  let ready = false
+  const stop = attachViewerHook(store, {
+    profileButton(device, control) { return settings.button(settings.selected(wheelSelectionKey(controllers, device)), control, p1Pack) },
+    createPictograms: () => ({ classFor: (_id, icon) => ready ? icon : undefined, dispose() {} }),
+  })
+  assert.equal(store.makeViewerObj(viewer), viewer)
+  for (const device of ["wheel0", "wheel2"]) settings.select(wheelSelectionKey(controllers, device), id)
+  assert.deepEqual(store.makeViewerObj(viewer), {
+    devName: "wheel0", imagePack: fanatec.imagePack, control: "Phares", ownLabel: "Phares",
+  })
+  ready = true
+  assert.deepEqual(store.makeViewerObj(viewer).controlSegments, [{ value: "Phares", class: "pack-cam" }])
+  for (const overrides of [{ devName: "wheel1" }, { devName: "wheel2" }, { devName: "keyboard0" }, { imagePack: "other" }, { isAxis: true }]) {
+    const other = { ...viewer, ...overrides }
+    assert.equal(store.makeViewerObj(other), other)
+  }
+  settings.removeButton(id, "12")
+  assert.equal(store.makeViewerObj(viewer), viewer)
+  stop()
+})
 
 test("le choix de profil et ses pictogrammes sont mémorisés par volant", () => {
   const data = new Map()

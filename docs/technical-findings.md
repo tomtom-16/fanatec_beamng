@@ -49,6 +49,11 @@ L’œil a été essayé en premier dans Chrome avec un gabarit reproduisant le 
 - `OptionsBody.vue` place les rubriques à gauche et leur contenu dans `.options-content-main`. La 0.3.2 insère le panneau dans cette zone à partir de l’entrée existante sous **Matériel**. La catégorie de commandes conserve sa route BeamNG et gère le retour aux autres rubriques.
 - Hors jeu, Chrome a vérifié l’ouverture dans la zone des options, le retour au contenu natif, le démontage et le remontage du menu, la saisie d’un nom avec accents et l’affichage des SVG avant la sélection. Le menu et le pont Lua étaient simulés. L’intégration de la 0.3.2 reste à vérifier en jeu.
 
+## Boutons ajoutés aux profils personnalisés
+
+- Sur la version locale `0.40.6.0.312033`, `_addCustomInfo` peut retirer le préfixe `button` d’un identifiant numérique. `BngBinding` reconstruit ses segments à partir de `ownLabel`. Le formulaire utilise le même pont de saisie CEF que le champ de création d’un profil.
+- Hors jeu, Chrome a vérifié l’ajout depuis une affectation simulée et par saisie manuelle, le rejet d’un doublon, le choix d’un pictogramme, la persistance après rechargement, la modification et le retrait. Des tests Node couvrent le filtrage du rendu par périphérique et par pack, ainsi que le repli texte. Le parcours reste à valider dans BeamNG.
+
 ## Actions associées en 0.3.3
 
 - En jeu, l’utilisateur a signalé « Indisponible » sur toutes les lignes de la colonne **Actions associées**.

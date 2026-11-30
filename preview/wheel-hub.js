@@ -8,18 +8,18 @@ const testText = {
   en: {
     fanatec: "Fanatec base", moza: "MOZA base", camera: "Next camera", horn: "Horn",
     up: "Shift up", down: "Shift down", recenter: "Recenter camera", reset: "Reset vehicle", shift: "Shift",
-    menu: "Open radial menu", left: "Left turn signal", right: "Right turn signal",
+    menu: "Open radial menu", left: "Left turn signal", right: "Right turn signal", lights: "Toggle headlights",
   },
   fr: {
     fanatec: "Base Fanatec", moza: "Base MOZA", camera: "Caméra suivante", horn: "Klaxon",
     up: "Rapport supérieur", down: "Rapport inférieur", recenter: "Recentrer la caméra",
     reset: "Réinitialiser le véhicule", shift: "Maj", menu: "Ouvrir le menu radial",
-    left: "Clignotant gauche", right: "Clignotant droit",
+    left: "Clignotant gauche", right: "Clignotant droit", lights: "Allumer ou éteindre les phares",
   },
 }
 
 function devicesFor(language) {
-  const { fanatec, moza, camera, horn, up, down, recenter, reset, shift, menu, left, right } = testText[language]
+  const { fanatec, moza, camera, horn, up, down, recenter, reset, shift, menu, left, right, lights } = testText[language]
   return [
     {
       id: "wheel0", key: '["demo","fanatec"]', name: fanatec, defaultPack: "fanatec-p1-v2",
@@ -28,6 +28,7 @@ function devicesFor(language) {
       bindings: [
         assignment(camera, input("wheel0", "1")),
         assignment(horn, input("wheel0", "10")),
+        assignment(lights, input("wheel0", "12")),
         assignment(up, input("wheel0", "4")),
         assignment(down, input("wheel0", "5")),
         assignment(recenter, input("wheel0", "24"), input("wheel0", "upov")),

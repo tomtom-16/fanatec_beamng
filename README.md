@@ -7,6 +7,8 @@ Sur BeamNG.drive Steam `0.40.6.0.312033`, le journal confirme le chargement de l
 **Wheel Hub** affiche les actions par bouton et permet de choisir et de personnaliser les profils d’icônes en français et en anglais. Dans **Options → Contrôles**, la ligne **Wheel Hub**, juste sous **Matériel**, ouvre le panneau dans la page des options. Le sélecteur de pictogrammes affiche chaque icône à côté de son libellé. L’aperçu interactif utilise des contrôleurs simulés. Les packs CSL GT3, MOZA ES Lite, ES et ESX attendent leurs relevés d’identifiants en jeu.
 
 - [Aperçu Wheel Hub hors ligne](preview/index.html)
+
+Dans **Gérer**, ouvre un profil personnalisé et choisis **Ajouter un bouton**. Sélectionne un bouton détecté dans les affectations du volant ou saisis son identifiant BeamNG, par exemple `button12`. Donne-lui un libellé et, si tu le souhaites, un pictogramme. **Retirer du profil** restaure sa présentation native. Les affectations se règlent dans BeamNG.
 - [Installation, vérification en jeu et retour arrière](docs/installation.md)
 - [Correspondance des boutons](docs/button-mapping.md)
 - [Architecture et configuration](docs/architecture.md)

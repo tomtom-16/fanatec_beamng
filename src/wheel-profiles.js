@@ -1,4 +1,4 @@
-import { iconCatalog, packs } from "./button-mapping.js"
+import { buttonId, iconCatalog, packs } from "./button-mapping.js"
 
 export const p1Pack = "fanatec-p1-v2"
 export const storageKey = "mon-volant.profiles.v1"
@@ -15,6 +15,11 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
       state.custom[id] = {
         base: profile.base, name: profile.name.trim().slice(0, 48),
         icons: validIcons(profile.base, profile.icons),
+        added: Object.fromEntries(Object.entries(profile.added ?? {}).flatMap(([key, button]) => {
+          const id = buttonId(key)
+          const entry = validButton(profile.base, id, button?.label, button?.icon)
+          return entry ? [[id, entry]] : []
+        })),
       }
     }
     for (const [device, id] of Object.entries(saved?.selected ?? {})) {
@@ -47,8 +52,17 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
     profile(id) {
       if (Object.hasOwn(packs, id)) return { ...packs[id], base: id, icons: {} }
       if (!Object.hasOwn(state.custom, id)) return undefined
-      const { base, name, icons } = state.custom[id]
-      return { ...packs[base], base, name, icons }
+      const { base, name, icons, added } = state.custom[id]
+      return { ...packs[base], base, name, icons, added, buttons: { ...packs[base].buttons, ...added } }
+    },
+    button(id, control, base) {
+      if (!Object.hasOwn(state.custom, id)) return undefined
+      const profile = state.custom[id]
+      if (profile.base !== base) return undefined
+      if (Object.hasOwn(profile.added, control)) return profile.added[control]
+      if (Object.hasOwn(profile.icons, control)) {
+        return { ...packs[base].buttons[control], icon: profile.icons[control] }
+      }
     },
     ids: () => [...Object.keys(packs), ...Object.keys(state.custom)],
     baseIds: () => Object.keys(packs),
@@ -64,13 +78,31 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
     create(base, name) {
       if (!Object.hasOwn(packs, base) || typeof name !== "string" || !name.trim()) return undefined
       const profileId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
-      state.custom = { ...state.custom, [profileId]: { base, name: name.trim().slice(0, 48), icons: {} } }
+      state.custom = { ...state.custom, [profileId]: { base, name: name.trim().slice(0, 48), icons: {}, added: {} } }
       return { id: profileId, persisted: persist() }
     },
     updateIcons(id, icons) {
       if (!Object.hasOwn(state.custom, id)) return undefined
       const profile = state.custom[id]
       state.custom = { ...state.custom, [id]: { ...profile, icons: validIcons(profile.base, icons) } }
+      return persist()
+    },
+    saveButton(id, control, label, icon, editing = false) {
+      if (!Object.hasOwn(state.custom, id)) return undefined
+      const profile = state.custom[id]
+      const key = buttonId(control)
+      const entry = validButton(profile.base, key, label, icon)
+      if (!entry || Object.hasOwn(profile.added, key) !== editing) return undefined
+      state.custom = { ...state.custom, [id]: { ...profile, added: { ...profile.added, [key]: entry } } }
+      return persist()
+    },
+    removeButton(id, control) {
+      if (!Object.hasOwn(state.custom, id)) return undefined
+      const profile = state.custom[id]
+      if (!Object.hasOwn(profile.added, control)) return undefined
+      const added = { ...profile.added }
+      delete added[control]
+      state.custom = { ...state.custom, [id]: { ...profile, added } }
       return persist()
     },
     remove(id) {
@@ -82,6 +114,13 @@ export function openProfileSettings(state, getStorage = () => globalThis.localSt
       return persist()
     },
   }
+}
+
+function validButton(base, id, label, icon) {
+  if (id === undefined || Object.hasOwn(packs[base].buttons, id) || typeof label !== "string") return undefined
+  const name = label.trim().slice(0, 48)
+  if (!name) return undefined
+  return { inscription: name, label: name, icon: Object.hasOwn(iconCatalog, icon) ? icon : undefined }
 }
 
 function validIcons(base, icons) {
